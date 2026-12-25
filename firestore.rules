@@ -25,6 +25,10 @@ service cloud.firestore {
     }
 
     function isDocOwner() {
+      return isAuthenticated() && resource != null && resource.data.get('ownerId', '') == request.auth.uid;
+    }
+
+    function isListOwner() {
       return isAuthenticated() && resource.data.ownerId == request.auth.uid;
     }
 
@@ -72,6 +76,23 @@ service cloud.firestore {
       return url is string && (url == '' || (url.size() <= 600 && (url.matches('^https://.*') || url.matches('^http://.*'))));
     }
 
+    function isValidAdded(a) {
+      return a is map
+        && a.keys().hasOnly([
+          'tasks', 'memories', 'done', 'steps',
+          'noticed', 'worry', 'worryDone', 'nextPrompt', 'suggestion'
+        ])
+        && optList(a, 'tasks', 60)
+        && optList(a, 'memories', 60)
+        && optList(a, 'done', 60)
+        && optList(a, 'steps', 20)
+        && optStr(a, 'noticed', 500)
+        && optStr(a, 'worry', 500)
+        && optBool(a, 'worryDone')
+        && optStr(a, 'nextPrompt', 300)
+        && optStr(a, 'suggestion', 500);
+    }
+
     function isValidSession(data) {
       return data.keys().hasAll(['id', 'ownerId', 'kind', 'date', 'updatedAt'])
         && data.keys().hasOnly([
@@ -87,7 +108,7 @@ service cloud.firestore {
         && optNum(data, 'createdAt')
         && optBool(data, 'deleted')
         && optList(data, 'messages', 300)
-        && (!('mood' in data) || data.mood == null || (data.mood is number && data.mood >= 1 && data.mood <= 5))
+        && (!('mood' in data) || data.mood == null || (data.mood is int && data.mood >= 1 && data.mood <= 5))
         && (!('moodSource' in data) || data.moodSource == null || data.moodSource in ['me', 'ai'])
         && optList(data, 'emotions', 10)
         && optList(data, 'topics', 10)
@@ -95,8 +116,8 @@ service cloud.firestore {
         && optStr(data, 'title', 160)
         && optStr(data, 'summary', 1000)
         && optNum(data, 'analyzedAt')
-        && optNum(data, 'analyzedCount')
-        && (!('added' in data) || (data.added is map && data.added.keys().size() <= 20))
+        && (!('analyzedCount' in data) || (data.analyzedCount is int && data.analyzedCount >= 0 && data.analyzedCount <= 1000))
+        && (!('added' in data) || isValidAdded(data.added))
         && optStr(data, 'templateId', 80);
     }
 
@@ -115,7 +136,7 @@ service cloud.firestore {
         && optHm(data, 'time')
         && (!('repeat' in data) || data.repeat in ['', 'daily', 'weekdays', 'weekly'])
         && optBool(data, 'focus')
-        && (!('deferCount' in data) || (data.deferCount is number && data.deferCount >= 0 && data.deferCount <= 1000))
+        && (!('deferCount' in data) || (data.deferCount is int && data.deferCount >= 0 && data.deferCount <= 1000))
         && optNum(data, 'doneAt')
         && optNullStr(data, 'source', 80)
         && optNum(data, 'createdAt')
@@ -141,7 +162,7 @@ service cloud.firestore {
         && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.text is string && data.text.size() <= 12000
         && data.updatedAt is number && data.updatedAt >= 0
-        && (!('entries' in data) || (data.entries is number && data.entries >= 0 && data.entries <= 10000))
+        && (!('entries' in data) || (data.entries is int && data.entries >= 0 && data.entries <= 10000))
         && optNum(data, 'createdAt')
         && optBool(data, 'deleted');
     }
@@ -160,7 +181,7 @@ service cloud.firestore {
         && optStr(data, 'by', 160)
         && optStr(data, 'why', 400)
         && (!('url' in data) || isValidUrlOrEmpty(data.url))
-        && (!('vote' in data) || (data.vote is number && data.vote >= -1 && data.vote <= 1))
+        && (!('vote' in data) || data.vote in [-1, 0, 1])
         && optBool(data, 'saved')
         && optBool(data, 'tried')
         && optStr(data, 'from', 32)
@@ -203,10 +224,9 @@ service cloud.firestore {
     }
 
     match /sessions/{sessionId} {
-      allow get: if isAuthenticated()
-        && ((resource == null && sessionId == '__ping_' + request.auth.uid)
-          || (resource != null && resource.data.ownerId == request.auth.uid));
-      allow list: if isDocOwner();
+      allow get: if (isAuthenticated() && resource == null && sessionId == '__ping_' + request.auth.uid)
+        || isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(sessionId) && isValidSession(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
@@ -215,7 +235,8 @@ service cloud.firestore {
     }
 
     match /tasks/{taskId} {
-      allow get, list: if isDocOwner();
+      allow get: if isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(taskId) && isValidTask(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
@@ -224,7 +245,8 @@ service cloud.firestore {
     }
 
     match /memories/{memoryId} {
-      allow get, list: if isDocOwner();
+      allow get: if isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(memoryId) && isValidMemory(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
@@ -233,7 +255,8 @@ service cloud.firestore {
     }
 
     match /reports/{reportId} {
-      allow get, list: if isDocOwner();
+      allow get: if isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(reportId) && isValidReport(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
@@ -242,7 +265,8 @@ service cloud.firestore {
     }
 
     match /recs/{recId} {
-      allow get, list: if isDocOwner();
+      allow get: if isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(recId) && isValidRec(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
@@ -251,7 +275,8 @@ service cloud.firestore {
     }
 
     match /worries/{worryId} {
-      allow get, list: if isDocOwner();
+      allow get: if isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(worryId) && isValidWorry(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
@@ -260,7 +285,8 @@ service cloud.firestore {
     }
 
     match /templates/{templateId} {
-      allow get, list: if isDocOwner();
+      allow get: if isDocOwner();
+      allow list: if isListOwner();
       allow create: if isCreatingOwn(templateId) && isValidTemplate(request.resource.data);
       allow update: if isDocOwner()
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])

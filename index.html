@@ -17,22 +17,32 @@
 --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 :root[data-theme=dark]{--bg:#171614;--card:#211f1c;--ink:#f1ece2;--muted:#a39c8f;--line:#322f2a;--accent:#6fcdb6;--accent-ink:#0c2a23;--warn:#f0997b;--soft:#2a2723;--sun:#4a3f1c;--sun-ink:#ffe7a3}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:640px;margin:0 auto}
-main{flex:1;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;padding:16px 18px 24px}
-nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;padding:14px 2px 12px;font-size:12.5px;color:var(--muted);letter-spacing:.02em;position:relative}
-nav button.on{color:var(--ink);font-weight:600}
-nav button.on::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--accent)}
-h1{font-family:var(--serif);font-weight:500;font-size:28px;margin:6px 0 2px;letter-spacing:-.01em}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:28px 0 10px}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+@media (min-width:700px){body{background:var(--soft)}#app{box-shadow:0 0 0 1px var(--line),0 24px 60px -30px rgba(0,0,0,.35)}}
+button,nav,.chips,.tools,.dayh,h1,h2,.rowlbl{-webkit-user-select:none;user-select:none}
+main{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;padding:14px 18px 28px;scrollbar-width:none;overscroll-behavior-y:contain;touch-action:pan-y}main::-webkit-scrollbar{display:none}
+main.enter{animation:enter .2s ease-out}
+@keyframes enter{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:6px 6px calc(max(14px,env(safe-area-inset-bottom)) + var(--lift,0px));flex:0 0 auto;position:relative;z-index:5;touch-action:none}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 0;font-size:11px;color:var(--muted);letter-spacing:.01em;min-height:50px}
+nav button .ic{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .15s,transform .1s}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--accent);font-weight:600}
+nav button.on .ic{background:var(--soft);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+nav button:active .ic{transform:scale(.9)}
+h1{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.15;margin:6px 0 2px;letter-spacing:-.01em;text-wrap:balance}
+h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f3b63f;margin-left:6px;vertical-align:middle}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:24px 0 10px}
 h4{font-size:15px;margin:14px 0 4px}
-.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
-.btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 8px 20px -18px rgba(90,70,30,.45)}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn.small{padding:6px 12px;font-size:13.5px;min-height:36px}
 .btn.danger{color:var(--warn)}
@@ -47,7 +57,11 @@ input[type=text],input[type=password],input[type=url],input[type=date],input[typ
 select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23746c60' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.headbar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.headacts{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+/* timeline */
 .entry{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border:0;background:none;width:100%;text-align:left;position:relative}
+.entry[data-act]:active,.task .body:active{opacity:.55}
 .entry .when{flex:0 0 58px;font-size:11.5px;color:var(--muted);padding-top:4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .entry .pip{margin-top:6px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--bg)}
 .entry.quiet .what span{font-size:13px}
@@ -61,67 +75,96 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .entry .what span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:13.5px}
 .pip{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:7px;background:#d9cfbd}
 .m1{background:#e0654a}.m2{background:#f0a35e}.m3{background:#e9c867}.m4{background:#8fcf8a}.m5{background:#2fa37f}
-.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:12.5px;margin:2px 4px 2px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;border:0}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:3px 10px;font-size:12.5px;margin:2px 4px 2px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;border:0}
 button.tag:hover{background:var(--line)}
-.empty{color:var(--muted);text-align:center;padding:36px 12px;font-size:15px}
-.banner{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.empty{color:var(--muted);text-align:center;padding:34px 12px;font-size:15px}
+.banner{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
 /* home composer */
-.today{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin:6px 0 12px;box-shadow:0 6px 18px -12px rgba(120,90,30,.35)}
+.today{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 14px 12px;margin:4px 0 12px;box-shadow:0 6px 18px -12px rgba(120,90,30,.35)}
 .today textarea,.composer textarea{resize:none;max-height:38vh;min-height:46px;font-family:var(--serif);font-size:17px;line-height:1.45}
-.today textarea{border:0;background:none;padding:4px 2px;min-height:72px;border-radius:0}
+.today textarea{border:0;background:none;padding:4px 2px;min-height:70px;border-radius:0}
 .today .bar{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
-.moodpick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:0}
-.moodpick button{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--muted);padding:0}
+.moodpick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:0;overflow:hidden}
+.moodpick button{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--muted);padding:0}
 .moodpick button.on{color:#fff;border-color:transparent}
 .moodpick button[data-n="1"]{border-color:#e0654a66}.moodpick button[data-n="2"]{border-color:#f0a35e88}.moodpick button[data-n="3"]{border-color:#d9b84a99}.moodpick button[data-n="4"]{border-color:#6fbf6a99}.moodpick button[data-n="5"]{border-color:#2fa37f88}
 .moodpick button.on.m1{background:#d5573c}.moodpick button.on.m2{background:#d9812f}.moodpick button.on.m3{background:#b8962a}.moodpick button.on.m4{background:#4f9f4a}.moodpick button.on.m5{background:#1f8f6d}
-.moodpick .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moodpick .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:359px){.moodpick button{width:30px;height:30px;flex:0 0 30px;font-size:13px}.moodpick{gap:5px}}
+/* compact sleek feel-better tool strip */
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tools .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;padding:8px 4px;font-size:11.5px;line-height:1.15;min-height:56px;text-align:center;white-space:normal;box-shadow:0 6px 16px -16px rgba(90,70,30,.45)}
+.tools .btn svg{width:19px;height:19px;color:var(--accent);flex:0 0 auto}
+/* live voice recording bar */
+.recbar{display:flex;align-items:center;gap:8px;padding:6px 4px;width:100%}
+.recdot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:0 0 auto;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.rectime{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;min-width:40px}
+.waves{display:flex;align-items:center;gap:3px;height:18px;flex:1;min-width:0}
+.waves i{display:block;width:3px;border-radius:2px;background:var(--accent);animation:wave 1s ease-in-out infinite}
+.waves i:nth-child(2){animation-delay:.15s}.waves i:nth-child(3){animation-delay:.3s}.waves i:nth-child(4){animation-delay:.45s}.waves i:nth-child(5){animation-delay:.2s}
+@keyframes wave{0%,100%{height:5px;opacity:.45}50%{height:16px;opacity:1}}
 /* session */
 #app.insession nav{display:none}
 #app.insession main{padding-bottom:8px}
-.shead{display:flex;align-items:center;gap:8px;margin:-8px -18px 6px;padding:4px 18px;position:sticky;top:-16px;background:var(--bg);z-index:2}
-.shead .t{flex:1;min-width:0;font-size:14px;color:var(--muted)}
+.shead{display:flex;align-items:center;gap:4px;margin:-14px -18px 10px;padding:4px 6px;position:sticky;top:-14px;z-index:2;border-bottom:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);touch-action:none}
+.shead .t{flex:1;min-width:0;text-align:center}
 .shead .tbtn{background:none;border:0;padding:6px 8px;border-radius:10px;font-weight:600;color:var(--ink);font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shead .tbtn:active{background:var(--soft)}
-.icon{background:none;border:0;font-size:15px;padding:8px 10px 8px 0;color:var(--accent);font-weight:600;min-height:44px}
+.shead .donebtn{padding:6px 14px;font-size:13.5px;min-height:36px;flex:0 0 auto}
+.ibtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);padding:0}
+.ibtn svg{width:22px;height:22px}.ibtn.muted{color:var(--muted)}.ibtn:active{background:var(--soft)}
 .msg{margin:0 0 18px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;position:relative}
 .msg.user{font-family:var(--serif);font-size:18px;line-height:1.6}
 .msg.user .medit{display:inline-block;margin-left:8px;font-family:var(--sans);font-size:12px;color:var(--muted);background:none;border:0;padding:2px 4px;opacity:.65}
 .msg.user .medit:hover{opacity:1;color:var(--accent)}
-.msg.assistant{border-left:2px solid var(--accent);padding-left:14px;font-size:15.5px;white-space:normal}
+.msg.assistant{border:1px solid var(--line);background:var(--card);border-radius:6px 18px 18px 18px;padding:12px 14px;margin-right:18px;font-size:15.5px;white-space:normal}
+.msg.assistant>:last-child{margin-bottom:0}
 .msg.assistant p,.report p{margin:0 0 8px}.msg.assistant ul,.msg.assistant ol,.report ul,.report ol{margin:4px 0 8px;padding-left:20px}
+.msg.assistant .mfoot{display:flex;justify-content:flex-end;margin-top:4px}
+.micon{background:none;border:0;padding:4px 6px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:8px}
+.micon svg{width:15px;height:15px}.micon.on,.micon:hover{color:var(--accent)}
 .msg.note{font-size:12.5px;color:var(--muted);text-align:center;margin:-6px 0 14px}
 .dots::after{content:"…";animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
-.err{color:var(--warn);font-size:14px;margin:0 0 14px}
-.composer{border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);display:none}
+.err{color:var(--warn);font-size:14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.composer{border-top:1px solid var(--line);padding:8px 12px calc(max(12px,env(safe-area-inset-bottom)) + var(--lift,0px));background:var(--bg);display:none;flex:0 0 auto}
 #app.insession .composer{display:block}
 .composer .chips{margin-bottom:8px}
 .composer .in{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{border-radius:22px;padding:10px 16px;min-height:44px}
+.composer .send{width:44px;height:44px;flex:0 0 44px;border-radius:50%;padding:0;min-height:0;display:inline-flex;align-items:center;justify-content:center}
+.composer .send svg{width:20px;height:20px}
 .x{background:none;border:0;color:var(--muted);font-size:13px;padding:2px 6px;text-decoration:underline}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px 16px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:-10px 18px 18px 0}
 .acts .btn{text-decoration:none;display:inline-flex;align-items:center;text-align:left;border-color:var(--accent);color:var(--accent);min-height:36px;white-space:normal}
 .rowlbl{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:12px 2px 6px}
-.got{font-size:13.5px;color:var(--muted);margin-top:8px}.got div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--ink);padding:2px 0}.got div>span{min-width:0}.got .x{flex:0 0 auto}
-#sheet .box{overflow-wrap:anywhere}
+.got{font-size:13.5px;color:var(--muted);margin-top:8px}.got div{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--ink);padding:3px 0}.got div>span{min-width:0;flex:1}.got .x{flex:0 0 auto}
+.shimmer{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:shim 1.4s infinite;margin:8px 0}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 /* tasks */
 .task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
 .card .task:last-child{border-bottom:0;padding-bottom:2px}.card .task:first-of-type{padding-top:6px}
 .check{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--muted);background:none;margin-top:1px;padding:0;color:var(--accent-ink);font-size:13px;line-height:1}
-.task.done .check{background:var(--accent);border-color:var(--accent)}
-.task .body{flex:1;min-width:0;background:none;border:0;text-align:left;padding:0;overflow-wrap:anywhere}
+.task.done .check{background:var(--accent);border-color:var(--accent);animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.task .tmain{flex:1;min-width:0}
+.task .body{display:block;width:100%;background:none;border:0;text-align:left;padding:0;overflow-wrap:anywhere;font-size:15.5px;line-height:1.35}
 .task.done .body{color:var(--muted);text-decoration:line-through}
+.task .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:2px}
 .task .due{display:block;font-size:12.5px;color:var(--muted)}
-.task .due.over{color:var(--warn)}
-.task .src-link{color:var(--accent);text-decoration:underline;background:none;border:0;padding:0;font-size:12.5px}
+.srcpill{background:none;border:0;padding:2px 0;color:var(--accent);font-size:12.5px;text-decoration:underline;display:inline-flex;align-items:center;gap:2px}
 .task .tacts{display:flex;align-items:center;gap:2px;flex:0 0 auto;align-self:center}
-.star{background:none;border:0;padding:4px;font-size:16px;line-height:1;color:var(--muted);opacity:.55}
-.star.on{color:#d99a1e;opacity:1}
+.ico{background:none;border:0;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);padding:0}
+.ico svg{width:17px;height:17px}
+.ico.on{color:#d99a1e}.ico.spark{color:var(--accent)}.ico:active{background:var(--soft)}
 .addrow{display:flex;gap:8px}.addrow .btn{flex:0 0 auto;white-space:nowrap}.addrow input[type=text]{min-width:0}.addrow input[type=date],.addrow input[type=time]{font-size:14px;padding-left:8px;padding-right:6px;min-width:0}
 .tgroup{margin-top:6px}.tcard{padding:2px 14px;margin:6px 0 0}.tcard .task:last-child{border-bottom:0}
 .task .defer{flex:0 0 auto;align-self:center;font-size:12.5px}
-.task .body{font-size:15.5px;line-height:1.35}.task.done .check{animation:pop .25s ease-out}
-@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* segmented control */
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:4px;margin:10px 0 14px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 10px;font-size:13.5px;color:var(--muted);font-weight:500;min-height:36px}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 6px -2px rgba(0,0,0,.15)}
 /* insights */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -134,7 +177,6 @@ svg.chart{width:100%;height:auto;display:block}
 .bar span:first-child,.bar button:first-child{flex:0 0 96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:none;border:0;padding:0;color:var(--ink)}
 .bar button:first-child:hover{color:var(--accent);text-decoration:underline}
 .bar span:last-child{flex:0 0 34px;text-align:right;color:var(--muted);font-size:12.5px}
-/* calendar */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .caldow{font-size:11px;color:var(--muted);padding-bottom:4px}
@@ -142,12 +184,15 @@ svg.chart{width:100%;height:auto;display:block}
 .calcell.has{color:var(--ink);font-weight:600;background:var(--soft)}
 .calcell.today{border-color:var(--accent)}
 .calcell .pip{margin:0;width:7px;height:7px}
-/* sheet */
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:10}
-#sheet.on{display:flex}
-#sheet .box{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
-#toast.on{opacity:1}
+/* sheet & toast */
+#sheet{position:fixed;inset:0;background:rgba(24,18,8,.42);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#sheet.on{display:flex;animation:fade .18s ease-out}
+#sheet .box{background:var(--bg);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;overflow-wrap:anywhere;animation:up .24s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px -12px rgba(0,0,0,.35)}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+@keyframes up{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;text-align:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 details summary{cursor:pointer;color:var(--muted);font-size:14px;margin:10px 0}
 pre{background:var(--soft);padding:10px;border-radius:10px;font-size:12px;overflow:auto;white-space:pre-wrap}
 code{font-size:.9em;background:var(--soft);padding:1px 4px;border-radius:4px}
@@ -171,15 +216,26 @@ svg.net text.cnt{fill:#fff;font-weight:700;font-size:11px}
 .rec a{display:inline-block;color:var(--accent);font-size:13px;padding:4px 0}
 .rec .racts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
 .rec .votes{display:flex;gap:4px;flex:0 0 auto}
-.thumb{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:15px;padding:0;opacity:.55}
-.thumb.on{opacity:1;border-color:var(--accent);background:var(--soft)}
+.thumb{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0;opacity:.6;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.thumb svg{width:16px;height:16px}
+.thumb.on{opacity:1;border-color:var(--accent);background:var(--soft);color:var(--accent)}
 .breath{text-align:center;padding:10px 0 4px}
 .orb{width:150px;height:150px;border-radius:50%;margin:10px auto 18px;background:radial-gradient(circle at 35% 30%,var(--sun),var(--accent));transform:scale(.55);transition:transform 4s ease-in-out}
 .orb.in{transform:scale(1)}
-h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f3b63f;margin-left:6px;vertical-align:middle}
-.headbar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .chkrow{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:14px;color:var(--ink);cursor:pointer}
 .chkrow input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:0}
+/* AI setup card & presets */
+.keyrow{display:flex;gap:8px;align-items:center}.keyrow input{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);margin-bottom:6px}
+.pill.ok{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.pill.need{background:var(--sun);color:var(--sun-ink)}
+.aistudio{color:var(--accent);font-size:13px;text-decoration:underline;display:inline-block;margin-top:6px}
+.combos{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+.combo{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);text-align:left;width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.combo.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.combo b{display:block;font-size:14px;color:var(--ink)}
+.combo span{display:block;font-size:12px;color:var(--muted)}
+.combo .badge{font-size:11px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 8px;border-radius:999px;flex:0 0 auto}
 /* auth lock gate & privacy curtain */
 .gate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82vh;text-align:center;padding:24px 12px}
 .gate .mark{width:64px;height:64px;border-radius:18px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:18px;position:relative;box-shadow:0 12px 28px -12px rgba(14,124,107,.55)}
@@ -191,60 +247,8 @@ h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f
 .gate .gbtn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 #curtain{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #curtain.on{display:flex}
-
-/* ---------- app shell: locked mobile viewport, fixed bottom nav, smooth inner scroll ---------- */
-html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;touch-action:manipulation}
-#app{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-@media (min-width:700px){body{background:var(--soft)}#app{box-shadow:0 0 0 1px var(--line),0 24px 60px -30px rgba(0,0,0,.35)}}
-button,nav,.chips,.tools,.dayh,h1,h2,.rowlbl{-webkit-user-select:none;user-select:none}
-main{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;padding:14px 18px 28px;scrollbar-width:none;overscroll-behavior-y:contain;touch-action:pan-y}main::-webkit-scrollbar{display:none}
-main.enter{animation:enter .22s ease-out}
-@keyframes enter{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:30px;line-height:1.15;margin:8px 0 2px;text-wrap:balance}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-nav{background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:6px 6px calc(max(14px,env(safe-area-inset-bottom)) + var(--lift,0px));flex:0 0 auto;position:relative;z-index:5;touch-action:none}
-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 0;font-size:11px;letter-spacing:.01em;min-height:50px}
-nav button .ic{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .15s,transform .1s}
-nav button svg{width:23px;height:23px}
-nav button.on{color:var(--accent);font-weight:600}
-nav button.on .ic{background:var(--soft);background:color-mix(in srgb,var(--accent) 16%,transparent)}
-nav button.on::before{display:none}
-nav button:active .ic{transform:scale(.9)}
-.keyrow{display:flex;gap:8px;align-items:center}.keyrow input{flex:1;min-width:0}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);margin-bottom:6px}
-.pill.ok{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
-.pill.need{background:var(--sun);color:var(--sun-ink)}
-.aistudio{color:var(--accent);font-size:13px;text-decoration:underline;display:inline-block;margin-top:6px}
-.btn{transition:transform .08s,background .15s}.btn:active{transform:scale(.97)}
-.entry[data-act]:active,.task .body:active{opacity:.55}
-.card{border-radius:18px;box-shadow:0 8px 20px -18px rgba(90,70,30,.45)}
-.today{border-radius:22px}
-.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.tools .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:18px;padding:12px 4px 10px;font-size:12.5px;line-height:1.2;min-height:80px;text-align:center;white-space:normal;box-shadow:0 8px 20px -18px rgba(90,70,30,.45)}
-.tools .btn svg{width:24px;height:24px;color:var(--accent);flex:0 0 auto}
-.moodpick button{width:36px;height:36px;flex:0 0 36px;font-size:14px}
-.moodpick{overflow:hidden}.moodpick .lbl{flex:1;min-width:0}
-@media (max-width:359px){.moodpick button{width:30px;height:30px;flex:0 0 30px;font-size:13px}.moodpick{gap:5px}}
-.shead{margin:-14px -18px 10px;padding:4px 6px;top:-14px;border-bottom:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.shead .t{text-align:center;font-weight:600;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ibtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);padding:0}
-.ibtn svg{width:22px;height:22px}.ibtn.danger{color:var(--muted)}.ibtn:active{background:var(--soft)}
-.msg.assistant{border:1px solid var(--line);background:var(--card);border-radius:6px 18px 18px 18px;padding:12px 14px;margin-right:22px}
-.msg.assistant>:last-child{margin-bottom:0}
-.acts{margin:-10px 22px 18px 0}
-.composer{padding:8px 12px calc(max(12px,env(safe-area-inset-bottom)) + var(--lift,0px));background:var(--bg);flex:0 0 auto}
-.composer textarea{border-radius:22px;padding:10px 16px;min-height:44px}
-.composer .send{width:44px;height:44px;flex:0 0 44px;border-radius:50%;padding:0;min-height:0;display:inline-flex;align-items:center;justify-content:center}
-.composer .send svg{width:20px;height:20px}
-#sheet{background:rgba(24,18,8,.4)}
-#sheet.on{animation:fade .18s ease-out}
-#sheet .box{border-radius:24px 24px 0 0;padding-top:10px;animation:up .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px -12px rgba(0,0,0,.35)}
-.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
-@keyframes up{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-#toast{bottom:calc(98px + env(safe-area-inset-bottom));box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
-#toast.on{transform:translate(-50%,0)}
-h2{margin-top:26px}
+.optbtn{width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:6px 0;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+.optbtn.danger{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -258,11 +262,11 @@ h2{margin-top:26px}
 <input type="file" id="photo-in" accept="image/*" hidden>
 <div id="toast" role="status"></div>
 <script>
-/* Inkling — a private journal that talks back. MIT License.
-   Runs cleanly in three modes from the same file:
-   1. Standalone (open locally or host statically: your own LLM key, local browser storage, optional Supabase sync)
-   2. Hosted private cloud mode (Google Sign-In + private per-user cloud sync + BYOK Gemini-native & multi-provider)
-   3. Inside Claude as an artifact (Claude answers, data saved privately to your Claude account). */
+/* Inkling v3 — a private Gemini-native AI journal that talks back, captures tasks, and builds on your patterns.
+   MIT License. Runs cleanly in three modes from one file:
+   1. Standalone (open locally or static host: BYOK, IndexedDB, optional Supabase sync)
+   2. Hosted private cloud mode (Google Sign-In + private per-user Firestore sync + BYOK Gemini 4 & multi-provider)
+   3. Claude Artifact mode (dual-mode intact). */
 'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,7 +284,20 @@ const GUIDES={
   untangle:{open:'What is the decision or problem you are stuck on? One or two sentences, messy is fine.',how:'They are untangling a decision or problem. Work through it one question per reply: what they actually want, the real options, what each costs, what they are avoiding, what would change their mind. Once the picture is clear, say what you would do and why.'},
   weekly:{open:'Look back over the week. What moved forward, what stalled, and what did you learn about yourself?',how:'This is a weekly review. Compare what they say with the entries and tasks below and point out what they left out, including any tasks deferred repeatedly. Finish by helping them choose at most three priorities for next week.'}
 };
-const GEMINI_PRESETS=['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-2.0-flash'];
+const GEMINI_PRESETS=['gemini-4-hydrogen','gemini-helium','gemini-4-neon','gemini-4-carbon','gemini-3.8-flash','gemini-3.5-flash-lite'];
+const GEMINI_LABELS={
+  'gemini-4-hydrogen':'Gemini 4 Hydrogen — Free & Paid (Fast)',
+  'gemini-helium':'Gemini Helium — Fast & Sharp (Paid)',
+  'gemini-4-neon':'Gemini 4 Neon — Frontier Fast (Paid)',
+  'gemini-4-carbon':'Gemini 4 Carbon — Deepest Reasoning (Paid)',
+  'gemini-3.8-flash':'Gemini 3.8 Flash — Stable 3.x',
+  'gemini-3.5-flash-lite':'Gemini 3.5 Flash Lite — Ultra-fast (Free & Paid)'
+};
+const GEMINI_COMBOS={
+  free:{label:'Free-Tier Friendly',badge:'Free & Paid',sub:'Hydrogen daily · 3.5 Flash Lite extraction',model:'gemini-4-hydrogen',workModel:'gemini-3.5-flash-lite',deepModel:'gemini-4-hydrogen'},
+  balanced:{label:'Helium + Carbon',badge:'Best Balance',sub:'Helium daily & extraction · Carbon deep reviews',model:'gemini-helium',workModel:'gemini-helium',deepModel:'gemini-4-carbon'},
+  frontier:{label:'Neon + Carbon',badge:'Frontier',sub:'Neon daily · Carbon deep · Helium extraction',model:'gemini-4-neon',workModel:'gemini-helium',deepModel:'gemini-4-carbon'}
+};
 const PROVIDERS={
   gemini:{label:'Google Gemini (Native)',base:'https://generativelanguage.googleapis.com/v1beta'},
   openai:{label:'OpenAI',base:'https://api.openai.com/v1'},
@@ -302,18 +319,25 @@ const IC={journal:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4
   worry:'<path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.3A4.5 4.5 0 0 1 17 18z"/>',thought:'<path d="M5 5h14v10H10l-4 4v-4H5z"/><path d="M9 10l2 2 4-4"/>',steady:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3.2"/>',ground:'<path d="M12 21V10"/><path d="M12 10c0-4 3-6.5 7-6.5 0 5-3 8-7 8z"/><path d="M12 15c0-3-2-5-6-5 0 4 2 6 6 6z"/>',
   back:'<path d="M15 5l-7 7 7 7"/>',trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',send:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',
   cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
-  eye:'<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/>'};
+  eye:'<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/>',
+  star:'<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+  starFill:'<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" fill="currentColor"/>',
+  spark:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  more:'<circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/>',
+  thumbUp:'<path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+  thumbDown:'<path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  vol:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'};
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
 /* ---------- state ---------- */
 const COLS=['sessions','tasks','memories','reports','recs','worries','templates'];
 const blank=()=>({v:2,sessions:[],tasks:[],memories:[],reports:[],recs:[],worries:[],templates:[]});
 let data=blank();
-let cfg={provider:'gemini',baseUrl:PROVIDERS.gemini.base,model:'gemini-2.5-flash',deepModel:'',apiKey:'',grounding:true,style:'direct',name:'',depth:'default',theme:'light',lift:'0',worryHour:'',supaUrl:'',supaKey:'',vault:'',lastBackup:0};
-const ui={tab:'journal',sid:null,busy:false,ctl:null,error:'',q:'',showDone:false,syncMsg:'',models:[],analyzing:false,reporting:false,lastTier:'',prompt:null,recap:null,worry:null,calMonth:ymd().slice(0,7),recording:false,transcribing:false,scanning:false,shrinking:''};
+let cfg={provider:'gemini',baseUrl:PROVIDERS.gemini.base,model:'gemini-4-hydrogen',workModel:'gemini-3.5-flash-lite',deepModel:'',apiKey:'',grounding:true,style:'direct',name:'',depth:'default',theme:'light',lift:'0',worryHour:'',supaUrl:'',supaKey:'',vault:'',lastBackup:0};
+const ui={tab:'journal',memTab:'facts',sid:null,busy:false,ctl:null,error:'',errorFreeHint:false,q:'',showDone:false,syncMsg:'',models:[],analyzing:false,reporting:false,lastTier:'',prompt:null,recap:null,worry:null,calMonth:ymd().slice(0,7),recording:false,recSecs:0,transcribing:false,shrinking:'',speakingIdx:-1,deferRender:false,showKey:false,testMsg:''};
 const CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const env={sample:undefined,dictation:null,downloads:null,denied:false,used:false};
-const fb={enabled:false,loading:false,singleOwner:false,bridge:null,user:null,unsub:null,authError:'',popupFallback:false,seen:new Map(),busy:false,again:false,state:''};
+const fb={enabled:false,loading:false,singleOwner:false,bridge:null,user:null,unsub:null,authError:'',popupFallback:false,seen:new Map(),loadedCols:new Set(),pushedOnBoot:false,busy:false,again:false,state:''};
 const live=a=>(a||[]).filter(x=>!x.deleted);
 const isGemini=()=>!CLAUDE&&cfg.provider==='gemini';
 const llmReady=()=>{if(CLAUDE)return env.sample!==null&&!env.denied;if(cfg.provider==='gemini')return !!(cfg.apiKey&&cfg.model);return !!(cfg.baseUrl&&cfg.model)};
@@ -336,18 +360,27 @@ function save(){clearTimeout(saveT);saveT=setTimeout(flush,250);
   else if(fb.enabled&&fb.user){clearTimeout(syncT);syncT=setTimeout(()=>fbPush(),700)}
   else if(!fb.enabled&&cfg.supaUrl&&cfg.supaKey&&cfg.vault){clearTimeout(syncT);syncT=setTimeout(()=>sync(true),4000)}}
 function flush(){clearTimeout(saveT);if(fb.enabled&&!fb.user)return Promise.resolve();return store.set(strip(data))}
-/* last-moment copy: capped at 1.5MB so large journals never freeze or blow localStorage quota */
 function tail(){if(fb.enabled&&!fb.user)return;flush();if(fb.enabled&&fb.user){fbPush();return}
   try{const s=JSON.stringify(strip(data));if(s.length<1500000)localStorage.setItem('inkling.tail',s)}catch(e){}}
 function saveCfg(){try{localStorage.setItem('inkling.settings',JSON.stringify(cfg))}catch(e){}}
 function loadCfg(){try{const s=JSON.parse(localStorage.getItem('inkling.settings')||'null');if(s){cfg={...cfg,...s};
-  if(cfg.provider==='gemini'&&/\/v1beta\/openai\/?$/.test(cfg.baseUrl))cfg.baseUrl=PROVIDERS.gemini.base}}catch(e){}}
+  if(cfg.provider==='gemini'){
+    if(/\/v1beta\/openai\/?$/.test(cfg.baseUrl))cfg.baseUrl=PROVIDERS.gemini.base;
+    if(/^(gemini-2\.0-flash|gemini-2\.5-flash)$/i.test(cfg.model||''))cfg.model='gemini-4-hydrogen';
+    if(/^gemini-2\.5-pro$/i.test(cfg.model||''))cfg.model='gemini-3.8-flash';
+    if(/^gemini-2\.5-pro$/i.test(cfg.deepModel||''))cfg.deepModel='gemini-4-carbon';
+    if(/^(gemini-2\.0-flash|gemini-2\.5-flash)$/i.test(cfg.workModel||''))cfg.workModel='gemini-3.5-flash-lite';
+  }}}catch(e){}}
 const draft={get(){try{return localStorage.getItem('inkling.draft')||''}catch(e){return''}},set(v){try{v?localStorage.setItem('inkling.draft',v):localStorage.removeItem('inkling.draft')}catch(e){}}};
-function trackUsage(model,inTok,outTok){if(!inTok&&!outTok)return;try{const m=ymd().slice(0,7);const u=JSON.parse(localStorage.getItem('inkling.usage')||'{}');const cur=u.m===m?u:{m,in:0,out:0,calls:0,est:0};
-  cur.in+=(inTok||0);cur.out+=(outTok||0);cur.calls=(cur.calls||0)+1;
-  const pro=/pro|opus|gpt-4o|o1|o3/i.test(model||'');const inRate=pro?1.25:0.15;const outRate=pro?10.0:0.6;
-  cur.est=(cur.est||0)+(inTok||0)*inRate/1e6+(outTok||0)*outRate/1e6;
-  localStorage.setItem('inkling.usage',JSON.stringify(cur))}catch(e){}}
+function trackUsage(model,inTok,outTok,thoughtTok){
+  const totalOut=(outTok||0)+(thoughtTok||0);
+  if(!inTok&&!totalOut)return;
+  try{const m=ymd().slice(0,7);const u=JSON.parse(localStorage.getItem('inkling.usage')||'{}');const cur=u.m===m?u:{m,in:0,out:0,calls:0,est:0};
+    cur.in+=(inTok||0);cur.out+=totalOut;cur.calls=(cur.calls||0)+1;
+    const ml=String(model||'').toLowerCase();
+    const[inR,outR]=/carbon/.test(ml)?[4,20]:/neon/.test(ml)?[3,15]:/flash-lite/.test(ml)?[0.3,2.5]:/opus|gpt-4o|o1|o3/.test(ml)?[3,15]:[1.5,7.5];
+    cur.est=(cur.est||0)+(inTok||0)*inR/1e6+totalOut*outR/1e6;
+    localStorage.setItem('inkling.usage',JSON.stringify(cur))}catch(e){}}
 function usageLabel(){try{const m=ymd().slice(0,7);const u=JSON.parse(localStorage.getItem('inkling.usage')||'{}');if(u.m!==m||!u.calls)return '';
   const k=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);return 'This month: '+k(u.in)+' in · '+k(u.out)+' out (~$'+Math.max(0.01,u.est||0).toFixed(2)+' est.)'}catch(e){return ''}}
 
@@ -356,10 +389,15 @@ function normalize(d){d=d&&typeof d==='object'?d:{};
   const out={v:2,sessions:arr('sessions'),tasks:arr('tasks'),memories:arr('memories'),reports:arr('reports'),recs:arr('recs'),worries:arr('worries'),templates:arr('templates')};
   out.sessions.forEach(s=>{delete s._analyzing;s.messages=Array.isArray(s.messages)?s.messages.filter(m=>m&&typeof m.content==='string'&&!m.pending):[];s.kind=KINDS[s.kind]?s.kind:'journal';
     s.date=/^\d{4}-\d{2}-\d{2}$/.test(s.date)?s.date:ymd(s.createdAt||Date.now());s.emotions=Array.isArray(s.emotions)?s.emotions.map(String):[];s.topics=Array.isArray(s.topics)?s.topics.map(String):[];s.people=Array.isArray(s.people)?s.people.map(String):[];
+    if(s.mood!=null)s.mood=Math.round(Number(s.mood))||null;
+    if(s.analyzedCount!=null)s.analyzedCount=Math.max(0,Math.round(Number(s.analyzedCount)||0));
     if(s.added&&typeof s.added==='object'){for(const k of['tasks','memories','done','steps'])s.added[k]=(Array.isArray(s.added[k])?s.added[k]:[]).map(x=>typeof x==='string'?{text:x}:x).filter(x=>x&&typeof x.text==='string')}else delete s.added});
-  out.recs=out.recs.filter(r=>typeof r.title==='string'&&REC[r.type]);out.worries=out.worries.filter(w=>typeof w.text==='string');
+  out.recs=out.recs.filter(r=>typeof r.title==='string'&&REC[r.type]);out.recs.forEach(r=>{if(r.vote!=null)r.vote=Math.max(-1,Math.min(1,Math.round(Number(r.vote)||0)))});
+  out.worries=out.worries.filter(w=>typeof w.text==='string');
   out.worries.forEach(w=>{if(w.checkDate&&!/^\d{4}-\d{2}-\d{2}$/.test(w.checkDate))w.checkDate=''});
-  out.tasks.forEach(t=>{t.text=String(t.text??'');t.done=!!t.done;if(t.due&&!/^\d{4}-\d{2}-\d{2}$/.test(t.due))t.due='';if(t.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time))t.time=''});out.memories.forEach(m=>{m.text=String(m.text??'')});out.reports=out.reports.filter(r=>typeof r.text==='string');
+  out.tasks.forEach(t=>{t.text=String(t.text??'');t.done=!!t.done;if(t.deferCount!=null)t.deferCount=Math.max(0,Math.round(Number(t.deferCount)||0));if(t.due&&!/^\d{4}-\d{2}-\d{2}$/.test(t.due))t.due='';if(t.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time))t.time=''});
+  out.memories.forEach(m=>{m.text=String(m.text??'')});
+  out.reports=out.reports.filter(r=>typeof r.text==='string');out.reports.forEach(r=>{if(r.entries!=null)r.entries=Math.max(0,Math.round(Number(r.entries)||0))});
   out.templates=out.templates.filter(t=>typeof t.name==='string'&&typeof t.open==='string');
   return out}
 function merge(a,b){const out={v:2};for(const k of COLS){const m=new Map();for(const x of[...(a[k]||[]),...(b[k]||[])]){const o=m.get(x.id);if(!o||(x.updatedAt||0)>(o.updatedAt||0))m.set(x.id,x)}out[k]=[...m.values()]}return out}
@@ -376,12 +414,12 @@ async function fbInit(){
     fb.enabled=true;fb.singleOwner=!!j.singleOwner;fb.loading=true;render();
     const mod=await import('/firebase-bridge.js');
     const bridge=mod.createFirebaseBridge(j.firebaseConfig,{singleOwner:fb.singleOwner});
-    if(!bridge)return; // redirected 127.0.0.1 -> localhost
+    if(!bridge)return;
     fb.bridge=bridge;
     fb.popupFallback=bridge.isEmbedded();
     bridge.watchAuth((user,err)=>{
       if(fb.unsub){fb.unsub();fb.unsub=null}
-      fb.loading=false;
+      fb.loading=false;fb.loadedCols.clear();fb.pushedOnBoot=false;
       if(err){fb.user=null;fb.authError=err;data=blank();ui.sid=null;render();return}
       if(!user){fb.user=null;data=blank();ui.sid=null;fb.seen.clear();fb.state='';render();return}
       fb.user=user;fb.authError='';fb.state='ok';
@@ -394,7 +432,9 @@ async function fbInit(){
         const m=new Map();
         for(const x of [...(data[col]||[]),...normIn]){const o=m.get(x.id);if(!o||(x.updatedAt||0)>(o.updatedAt||0))m.set(x.id,x)}
         data[col]=[...m.values()];
-        if(JSON.stringify(strip(data[col]))!==before){flush();if(!ui.busy)render()}
+        fb.loadedCols.add(col);
+        if(!fb.pushedOnBoot&&fb.loadedCols.size===COLS.length){fb.pushedOnBoot=true;setTimeout(()=>fbPush(),400)}
+        if(JSON.stringify(strip(data[col]))!==before){flush();if(!ui.busy)render({background:true})}
       },(e)=>{
         fb.state='error';toast('Could not sync one collection.');
         console.error(e);
@@ -444,7 +484,7 @@ function fbLabel(){
 /* ---------- small ui helpers ---------- */
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
 function openSheet(html){$('#sheetbox').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');const f=$('#sheetbox [autofocus]');if(f)setTimeout(()=>f.focus(),50)}
-function closeSheet(){$('#sheet').classList.remove('on');$('#sheetbox').innerHTML='';clearTimeout(ui.breathT);ui.worry=null}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheetbox').innerHTML='';clearTimeout(ui.breathT);ui.worry=null;if(ui.deferRender){ui.deferRender=false;render()}}
 function md(src){const lines=esc(src).split('\n');let out='',list=null,para=[];
   const inline=t=>t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
   const close=()=>{if(list){out+='</'+list+'>';list=null}},fl=()=>{if(para.length){out+='<p>'+inline(para.join('<br>'))+'</p>';para=[]}};
@@ -460,7 +500,7 @@ async function deliver(name,text,type){
   else if(!CLAUDE){try{const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return true}catch(e){}}
   openSheet('<h4>'+esc(name)+'</h4><p class="hint">Saving a file is not available in this view. Copy the text instead.</p><textarea id="copybox" rows="8" readonly></textarea><div class="row" style="margin-top:12px"><button class="btn primary" data-act="copybox">Copy</button><button class="btn" data-act="close">Close</button></div>');$('#copybox').value=text;return false}
 
-/* ---------- LLM (Claude Artifact + Native Gemini + OpenAI/Anthropic compatible) ---------- */
+/* ---------- LLM (Claude Artifact + Native Gemini 4 + OpenAI/Anthropic compatible) ---------- */
 class Cancelled extends Error{constructor(partial){super('cancelled');this.cancelled=true;this.partial=partial||''}}
 const CLAUDE_ERR={not_granted:'Claude was not allowed for this page, so there are no replies. Your entry is saved. Reload the page to be asked again.',sampling_disabled:'Claude is not available for this account. Your entry is saved.',session_expired:'You need to sign in to Claude again. Your entry is saved.',refused:'Claude declined to answer that.',empty_completion:'Claude returned nothing. Try again.',prompt_too_large:'That entry is too long to send in one go.'};
 const ANALYSIS_SCHEMA={type:'OBJECT',properties:{
@@ -478,7 +518,16 @@ const GEMINI_SAFETY=['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HAR
 
 function pickModel(tier){
   if(tier==='deep'&&cfg.deepModel&&cfg.deepModel.trim())return cfg.deepModel.trim();
+  if(tier==='work'&&cfg.workModel&&cfg.workModel.trim())return cfg.workModel.trim();
   return cfg.model.trim();
+}
+function thinkingFor(model,tier,deeper){
+  const m=String(model||'').toLowerCase();
+  if(/2\.5/.test(m))return tier==='work'?{thinkingBudget:0}:null;
+  if(/helium|3\./.test(m))return {thinkingLevel:tier==='work'?'MINIMAL':tier==='deep'?'HIGH':deeper?'MEDIUM':'LOW'};
+  if(/4-carbon|4-argon/.test(m))return {thinkingLevel:tier==='work'?'LOW':tier==='deep'?'HIGH':'MEDIUM'};
+  if(/4-neon|4-hydrogen/.test(m))return {thinkingLevel:tier==='work'?'LOW':tier==='deep'?'HIGH':deeper?'MEDIUM':'LOW'};
+  return null;
 }
 async function llm(messages,opts={}){
   if(CLAUDE)return llmClaude(messages,opts);
@@ -496,19 +545,19 @@ async function llmClaude(messages,{system='',onDelta=null,tier='reply',signal}={
     if(code==='rate_limited')throw new Error(e.reason==='usage_limit'?'You have reached your Claude usage limit for now. Your entry is saved; replies will work again later.':'Too many requests at once. Wait a moment and try again.');
     throw new Error(CLAUDE_ERR[code]||'Claude could not answer just now. Your entry is saved. Try again.')}}
 
-async function llmGemini(messages,{system='',onDelta=null,tier='reply',signal,jsonSchema=null,useGrounding=false,onMeta=null,_noThink=false}={}){
-  if(!llmReady())throw new Error('Add your Gemini API key and model in Settings first.');
-  const model=pickModel(tier).replace(/^models\//,'');
+async function llmGemini(messages,{system='',onDelta=null,tier='reply',deeper=false,signal,jsonSchema=null,useGrounding=false,onMeta=null,_noThink=false,modelOverride=''}={}){
+  if(!llmReady())throw new Error('Add your Gemini API key in Settings first.');
+  const model=(modelOverride||pickModel(tier)).replace(/^models\//,'');
   let base=(cfg.baseUrl||PROVIDERS.gemini.base).trim().replace(/\/+$/,'').replace(/\/openai$/,'');
   const stream=!!onDelta&&!jsonSchema;
   const url=base+'/models/'+encodeURIComponent(model)+':'+(stream?'streamGenerateContent?alt=sse':'generateContent');
   const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:Array.isArray(m.parts)?m.parts:[{text:String(m.content||'')}]}));
   const body={contents,safetySettings:GEMINI_SAFETY,generationConfig:{}};
   if(system)body.systemInstruction={parts:[{text:system}]};
+  if(!_noThink){const tc=thinkingFor(model,tier,deeper);if(tc)body.generationConfig.thinkingConfig=tc}
   if(jsonSchema){
     body.generationConfig.responseMimeType='application/json';
     body.generationConfig.responseSchema=jsonSchema;
-    if(!_noThink&&/2\.5-flash/i.test(model))body.generationConfig.thinkingConfig={thinkingBudget:0};
   }
   if(useGrounding&&cfg.grounding&&!jsonSchema){body.tools=[{google_search:{}}]}
   const ctl=new AbortController();let timedOut=false;const timer=setTimeout(()=>{timedOut=true;ctl.abort()},120000);
@@ -521,9 +570,13 @@ async function llmGemini(messages,{system='',onDelta=null,tier='reply',signal,js
   try{
     if(!res.ok){
       let t=await res.text().catch(()=>'');let msg=t;try{const j=JSON.parse(t);msg=j.error?.message||t}catch(e){}
-      if(res.status===400&&!_noThink&&/thinking/i.test(msg)){clearTimeout(timer);return llmGemini(messages,{system,onDelta,tier,signal,jsonSchema,useGrounding,onMeta,_noThink:true})}
-      const hint=res.status===400&&/API_KEY_INVALID|API key not valid/i.test(msg)?' Check your Gemini API key.':res.status===401||res.status===403?' Check your Gemini API key.':res.status===404?' Model not found — try Load models in Settings.':res.status===429?' Gemini rate limit or free-tier quota reached. Wait a moment or switch to Flash Lite.':'';
-      throw new Error('Gemini error '+res.status+': '+String(msg).slice(0,220)+hint);
+      if(res.status===400&&!_noThink&&/thinking/i.test(msg)){clearTimeout(timer);return llmGemini(messages,{system,onDelta,tier,deeper,signal,jsonSchema,useGrounding,onMeta,_noThink:true,modelOverride})}
+      const paidModel=/gemini-4-(neon|carbon)|gemini-helium/i.test(model);
+      const isQuota=res.status===429||(res.status===403&&/billing|paid|tier|quota|permission/i.test(msg));
+      const hint=res.status===400&&/API_KEY_INVALID|API key not valid/i.test(msg)?' Check your Gemini API key.':res.status===401||res.status===403?' Check your Gemini API key or billing tier.':res.status===404?' Model not found — try Load models in Settings.':res.status===429?' Rate limit or free-tier quota reached.':'';
+      const err=new Error('Gemini error '+res.status+': '+String(msg).slice(0,220)+hint);
+      if(paidModel&&isQuota)err.suggestFree=true;
+      throw err;
     }
     const consume=j=>{
       if(j.promptFeedback&&j.promptFeedback.blockReason)blocked=j.promptFeedback.blockReason;
@@ -546,7 +599,7 @@ async function llmGemini(messages,{system='',onDelta=null,tier='reply',signal,js
         while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const p=line.slice(5).trim();if(!p||p==='[DONE]')continue;
           try{const j=JSON.parse(p);if(j.error)throw new Error('Gemini error: '+(j.error.message||'unknown').slice(0,200));consume(j)}catch(e){if(String(e.message).startsWith('Gemini error'))throw e}}}
     }else{const j=await res.json();consume(j)}
-    if(usage)trackUsage(model,usage.promptTokenCount||0,usage.candidatesTokenCount||0);
+    if(usage)trackUsage(model,usage.promptTokenCount||0,usage.candidatesTokenCount||0,usage.thoughtsTokenCount||0);
     if(onMeta&&groundingLinks.length)onMeta({groundingLinks});
     if(!text.trim()){
       if(blocked)throw new Error('Gemini paused this reply due to a safety filter ('+blocked+'). Your entry is saved; you can rephrase or try another model.');
@@ -574,7 +627,7 @@ async function llmHttp(messages,{system='',onDelta=null,tier='reply',signal}={})
       const hint=res.status===401||res.status===403?' Check your API key.':res.status===404?' Check the base URL and model name.':res.status===429?' Rate limit or quota reached.':'';
       throw new Error('Model error '+res.status+': '+String(msg).slice(0,220)+hint)}
     const ct=res.headers.get('content-type')||'';
-    const pick=j=>{if(j.usage)trackUsage(model,j.usage.prompt_tokens||j.usage.input_tokens||0,j.usage.completion_tokens||j.usage.output_tokens||0);
+    const pick=j=>{if(j.usage)trackUsage(model,j.usage.prompt_tokens||j.usage.input_tokens||0,j.usage.completion_tokens||j.usage.output_tokens||0,0);
       if(j.type==='content_block_delta')return j.delta?.text||'';if(j.choices)return j.choices[0]?.delta?.content||j.choices[0]?.message?.content||'';if(Array.isArray(j.content))return j.content.map(c=>c.text||'').join('');return''};
     if(stream&&res.body&&!ct.includes('application/json')){const rd=res.body.getReader();const dec=new TextDecoder();let buf='';
       for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
@@ -588,11 +641,11 @@ async function llmHttp(messages,{system='',onDelta=null,tier='reply',signal}={})
 }
 function parseJson(t){t=String(t).replace(/```(?:json)?/gi,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('no json');return JSON.parse(t.slice(a,b+1))}
 
-/* ---------- Gemini embeddings for semantic Ask ---------- */
+/* ---------- Gemini embeddings (gemini-embedding-2 + fallback) for semantic Ask ---------- */
 async function embedText(text){
   if(!isGemini()||!cfg.apiKey)return null;
   const base=(cfg.baseUrl||PROVIDERS.gemini.base).trim().replace(/\/+$/,'').replace(/\/openai$/,'');
-  for(const m of ['gemini-embedding-001','text-embedding-004']){
+  for(const m of ['gemini-embedding-2','gemini-embedding-001']){
     try{
       const r=await fetch(base+'/models/'+m+':embedContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.apiKey},body:JSON.stringify({content:{parts:[{text:String(text).slice(0,2500)}]}})});
       if(!r.ok)continue;const j=await r.json();const vals=j.embedding&&j.embedding.values;
@@ -631,7 +684,6 @@ const visible=s=>!s.deleted&&(userCount(s)>0||s.moodSource==='me');
 function journals(){return data.sessions.filter(s=>s.kind!=='ask'&&visible(s))}
 function sessionText(s,max=12000){let t=s.messages.filter(m=>!m.hidden&&m.content.trim()).map(m=>m.role==='user'?'Me: '+m.content:'Journal: '+plainReply(m.content)).join('\n');return t.length>max?t.slice(-max):t}
 function getTemplate(s){return s.templateId?live(data.templates).find(t=>t.id===s.templateId):null}
-function stuckTasks(){const today=ymd();const cut=addDays(today,-3);return live(data.tasks).filter(t=>!t.done&&((t.deferCount||0)>=2||(t.due&&t.due<cut)))}
 function contextBlock(s,question,semHits){
   const mem=live(data.memories).slice(-60).map(m=>'- '+m.text).join('\n')||'(nothing yet)';
   const today=ymd();const openList=live(data.tasks).filter(t=>!t.done).slice(0,30);
@@ -684,9 +736,9 @@ function newSession(kind,opener,templateId){const s=touch({id:uid(),kind,date:ym
   const tpl=templateId?live(data.templates).find(t=>t.id===templateId):null;
   const o=opener||(tpl&&tpl.open)||(GUIDES[kind]&&GUIDES[kind].open);if(o)s.messages.push({role:'assistant',content:o,t:Date.now()});data.sessions.push(s);return s}
 const moodOnly=()=>live(data.sessions).find(x=>x.kind==='journal'&&x.date===ymd()&&userCount(x)===0&&x.moodSource==='me');
-function startSession(kind,templateId){const s=newSession(kind,'',templateId);ui.sid=s.id;ui.error='';render();scrollEnd();setTimeout(()=>{const t=$('#input');if(t)t.focus()},60)}
+function startSession(kind,templateId){const s=newSession(kind,'',templateId);ui.sid=s.id;ui.error='';ui.errorFreeHint=false;render();scrollEnd();setTimeout(()=>{const t=$('#input');if(t)t.focus()},60)}
 function dropEmpty(s){if(s&&!visible(s)&&!s.deleted){s.deleted=true;s.messages=[];touch(s)}}
-function leaveSession(){const s=cur();ui.sid=null;ui.error='';if(s){dropEmpty(s);save()}render();if(s&&needsAnalysis(s)&&!ui.busy)analyze(s,true,true)}
+function leaveSession(){stopSpeak();const s=cur();ui.sid=null;ui.error='';ui.errorFreeHint=false;if(s){dropEmpty(s);save()}render();if(s&&needsAnalysis(s)&&!ui.busy)analyze(s,true,true)}
 const needsAnalysis=s=>s&&!s.deleted&&s.kind!=='ask'&&llmReady()&&userCount(s)>0&&s.analyzedCount!==userCount(s);
 function canAdvise(s){
   let lastAdv=-1,lastUser=-1;
@@ -697,28 +749,30 @@ function canAdvise(s){
 async function send(text,hiddenPrompt){const s=cur();if(!s||ui.busy)return;
   if(text){s.messages.push({role:'user',content:text,t:Date.now()});draft.set('')}
   else if(hiddenPrompt){s.messages.push({role:'user',content:hiddenPrompt.text,hidden:true,label:hiddenPrompt.label,t:Date.now()})}
-  touch(s);save();flush();ui.error='';
-  if(!llmReady()){render();scrollEnd();if(!ui.warned){ui.warned=true;toast(CLAUDE?'Saved. Replies are not available in this view.':'Saved. Add an LLM in Settings to get replies.')}return}
-  await reply(s)}
-async function reply(s){if(ui.busy)return;ui.busy=true;ui.error='';ui.ctl=new AbortController();
+  touch(s);save();flush();ui.error='';ui.errorFreeHint=false;
+  if(!llmReady()){render();scrollEnd();if(!ui.warned){ui.warned=true;toast(CLAUDE?'Saved. Replies are not available in this view.':'Saved. Connect Gemini to get replies.')}return}
+  await reply(s,!!(hiddenPrompt&&(hiddenPrompt.label==='Went deeper'||hiddenPrompt.label==='Asked what to do')))}
+async function reply(s,deeper=false){if(ui.busy)return;ui.busy=true;ui.error='';ui.errorFreeHint=false;ui.ctl=new AbortController();
   const lastUser=[...s.messages].reverse().find(m=>m.role==='user'&&!m.hidden);
   const ph={role:'assistant',content:'',pending:true,t:Date.now()};s.messages.push(ph);render();scrollEnd();
   let semHits=[];
   if(s.kind==='ask'&&lastUser&&isGemini()){try{semHits=await semanticRetrieve(lastUser.content,journals().filter(x=>x.id!==s.id))}catch(e){}}
   const sys=systemFor(s,s.kind==='ask'&&lastUser?lastUser.content:'',semHits);const msgs=apiMessages(s);
   const tier=(s.kind==='untangle'||s.kind==='weekly')?'deep':'reply';
-  let grounded=[];
   const paint=t=>{ph.content=t;const e=$('#pending');if(e&&ui.sid===s.id){const m=$('#main');const stick=m.scrollHeight-m.scrollTop-m.clientHeight<80;e.innerHTML=md(splitReply(t).text);if(stick)scrollEnd()}};
-  try{const out=await llm(msgs,{system:sys,onDelta:paint,tier,useGrounding:true,onMeta:m=>{if(m.groundingLinks)grounded=m.groundingLinks},signal:ui.ctl.signal});ph.content=out;delete ph.pending;
+  const replyMedia=[];
+  try{const out=await llm(msgs,{system:sys,onDelta:paint,tier,deeper,useGrounding:false,signal:ui.ctl.signal});ph.content=out;delete ph.pending;
     for(const a of splitReply(out).acts){const type=MEDIA[a.k];if(!type)continue;const[title,by]=a.v.split('|').map(x=>x.trim());if(!title||live(data.recs).some(r=>r.sid===s.id&&norm(r.title)===norm(title)))continue;
-      const gHit=grounded.find(g=>norm(g.title+' '+g.uri).includes(norm(title).split(' ')[0]||'__'));
-      data.recs.push(touch({id:uid(),sid:s.id,type,title:title.slice(0,160),by:(by||'').slice(0,100),why:'',url:gHit&&/^https?:\/\//.test(gHit.uri)?gHit.uri.slice(0,500):'',vote:0,saved:false,tried:false,from:'reply',createdAt:Date.now()}))}}
+      const rec=touch({id:uid(),sid:s.id,type,title:title.slice(0,160),by:(by||'').slice(0,100),why:'',url:'',vote:0,saved:false,tried:false,from:'reply',createdAt:Date.now()});
+      data.recs.push(rec);replyMedia.push(rec)}}
   catch(e){if(e.cancelled&&(e.partial||ph.content).trim()){ph.content=(e.partial||ph.content).trim();delete ph.pending}
-    else{s.messages=s.messages.filter(m=>m!==ph);if(!e.cancelled&&ui.sid===s.id)ui.error=e.message||String(e)}}
-  ui.busy=false;ui.ctl=null;touch(s);save();if(ui.sid===s.id){render();scrollEnd()}else if(needsAnalysis(s))analyze(s,true);catchUp()}
-function scrollEnd(){const m=$('#main');m.scrollTop=m.scrollHeight}
+    else{s.messages=s.messages.filter(m=>m!==ph);if(!e.cancelled&&ui.sid===s.id){ui.error=e.message||String(e);ui.errorFreeHint=!!e.suggestFree}}}
+  ui.busy=false;ui.ctl=null;touch(s);save();if(ui.sid===s.id){render();scrollEnd()}else if(needsAnalysis(s))analyze(s,true,ui.recap===s.id);
+  if(isGemini()&&cfg.grounding&&replyMedia.length)enrichRecLinks(replyMedia).catch(()=>{});
+  catchUp()}
+function scrollEnd(){const m=$('#main');if(m)m.scrollTop=m.scrollHeight}
 
-async function analyze(s,quiet,recap){if(!needsAnalysis(s)||s._analyzing)return;s._analyzing=true;if(!quiet){ui.analyzing=true;ui.error='';render();scrollEnd()}
+async function analyze(s,quiet,recap,force){if((!force&&!needsAnalysis(s))||s._analyzing)return;s._analyzing=true;if(!quiet){ui.analyzing=true;ui.error='';render();scrollEnd()}else if(recap&&!ui.sid){ui.recap=s.id;render({background:true})}
   const open=live(data.tasks).filter(t=>!t.done);const mems=live(data.memories);
   const prompt='Analyze this journal entry (a conversation between a person, "Me", and their journal). Return ONLY one JSON object, no prose, no code fence, with exactly these keys:\n'+
   '"title": max 6 words\n"summary": 1 to 3 factual sentences about what happened and how they felt, written without "the user"\n"mood": integer 1-5 for the overall mood of the person (1 very low, 3 neutral, 5 very good)\n"emotions": up to 4 lowercase single words\n"topics": up to 4 lowercase short tags such as work, sleep, family, health, money\n"people": up to 4 other people who matter in this entry, by the name the person uses for them (first name, or a role such as "manager" if no name is given). Not the person themself.\n'+
@@ -736,7 +790,7 @@ async function analyze(s,quiet,recap){if(!needsAnalysis(s)||s._analyzing)return;
   let j=null,err='';
   for(let i=0;i<2&&!j;i++){try{j=parseJson(await llm([{role:'user',content:prompt}],{system:'You extract structured data from journal entries. You output valid JSON only.',tier:'work',jsonSchema:isGemini()?ANALYSIS_SCHEMA:null}))}catch(e){err=e.message;if(!/json|Unexpected|position/i.test(err))break}}
   s._analyzing=false;ui.analyzing=false;
-  if(!j||typeof j!=='object'){if(!quiet){ui.error='Could not read this entry'+(err&&!/json|Unexpected|position/i.test(err)?': '+err:'. The model did not return usable data.');render()}return}
+  if(!j||typeof j!=='object'){if(!quiet){ui.error='Could not read this entry'+(err&&!/json|Unexpected|position/i.test(err)?': '+err:'. The model did not return usable data.');render()}else if(ui.recap===s.id){render({background:true})}return}
   const str=(v,len)=>typeof v==='string'?v.trim().slice(0,len):'';
   const strs=(a,n,len)=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,len)).slice(0,n);
   const tags=a=>[...new Set(strs(a,4,24).map(x=>x.toLowerCase()))];
@@ -747,7 +801,7 @@ async function analyze(s,quiet,recap){if(!needsAnalysis(s)||s._analyzing)return;
   const okDue=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(parseYmd(d))?d:'';
   const okTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)?t:'';
   const okRep=r=>typeof r==='string'&&REPEAT[r]?r:'';
-  const added={tasks:[...prev.tasks],memories:[...prev.memories],done:[...prev.done],steps:[],noticed:str(j.noticed,300),worry:str(j.worry,300),worryDone:!!prev.worryDone,nextPrompt:str(j.next_prompt,200),fresh:{t:0,m:0}};
+  const added={tasks:[...prev.tasks].slice(0,40),memories:[...prev.memories].slice(0,40),done:[...prev.done].slice(0,40),steps:[],noticed:str(j.noticed,300),worry:str(j.worry,300),worryDone:!!prev.worryDone,nextPrompt:str(j.next_prompt,200),fresh:{t:0,m:0}};
   const have=new Set(data.tasks.filter(t=>!t.deleted||t.source===s.id).map(t=>norm(t.text)));
   const nightOptIn=isNight();
   for(const t of (Array.isArray(j.tasks)?j.tasks:[]).slice(0,8)){
@@ -769,7 +823,7 @@ async function analyze(s,quiet,recap){if(!needsAnalysis(s)||s._analyzing)return;
     data.recs.push(rec);if(type!=='do'&&!url)freshMedia.push(rec)}
   if(recap&&!ui.sid)ui.recap=s.id;
   const f=added.fresh;delete added.fresh;s.added=added;s.analyzedCount=userCount(s);s.analyzedAt=Date.now();touch(s);save();
-  if(!quiet||!ui.busy)render();if(!quiet)scrollEnd();
+  if(!quiet||!ui.busy)render({background:quiet});if(!quiet)scrollEnd();
   if(quiet&&recap)toast('Saved'+((f.t||f.m)?' · '+[f.t?f.t+' task'+(f.t>1?'s':''):'',f.m?f.m+' memor'+(f.m>1?'ies':'y'):''].filter(Boolean).join(', '):''));
   if(isGemini()&&cfg.grounding&&freshMedia.length)enrichRecLinks(freshMedia).catch(()=>{})}
 
@@ -778,7 +832,7 @@ async function enrichRecLinks(recs){
     let links=[];
     try{
       await llmGemini([{role:'user',content:'Find the official page or direct link for this '+r.type+': "'+r.title+'"'+(r.by?' by '+r.by:'')+'. Reply with just the title.'}],{tier:'work',useGrounding:true,onMeta:m=>{if(m.groundingLinks)links=m.groundingLinks}});
-      if(links.length&&/^https?:\/\//.test(links[0].uri)){r.url=links[0].uri.slice(0,500);touch(r);save();if(!ui.busy)render()}
+      if(links.length&&/^https?:\/\//.test(links[0].uri)){r.url=links[0].uri.slice(0,500);touch(r);save();if(!ui.busy)render({background:true})}
     }catch(e){}
   }
 }
@@ -788,7 +842,7 @@ async function catchUp(){if(catching||!llmReady()||(CLAUDE&&!env.used)||(fb.enab
   try{const todo=live(data.sessions).filter(s=>s.id!==ui.sid&&needsAnalysis(s)&&!s._analyzing).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,2);for(const s of todo){if(ui.busy)break;await analyze(s,true)}}catch(e){}catching=false}
 
 async function makeReport(){if(ui.reporting)return;const js=journals().filter(s=>s.date>=addDays(ymd(),-30)).sort((a,b)=>a.date<b.date?-1:1);
-  if(!js.length){toast('Write a few entries first.');return}if(!llmReady()){toast(CLAUDE?'Claude is not available in this view.':'Add an LLM in Settings first.');return}
+  if(!js.length){toast('Write a few entries first.');return}if(!llmReady()){toast(CLAUDE?'Claude is not available in this view.':'Connect Gemini in Settings first.');return}
   ui.reporting=true;ui.error='';render();
   const lines=js.map(s=>s.date+' | '+KINDS[s.kind]+' | mood '+(s.mood||'?')+' | '+(s.emotions.join(', ')||'-')+' | '+(s.topics.join(', ')||'-')+' | '+(s.summary||sessionText(s,400).replace(/\n/g,' ')||'(mood only)')).join('\n');
   const tasks=live(data.tasks);const today=ymd();
@@ -799,7 +853,7 @@ async function makeReport(){if(ui.reporting)return;const js=journals().filter(s=
   '\n\nConnections counted from the entries (topics, feelings and people that appear together):\n'+(connFacts(connData()).map(x=>'- '+x).join('\n')||'(not enough entries yet)')+
   '\n\nWrite a review in markdown, under 300 words, with exactly these five headings: "## Patterns" (what repeats, what moves my mood up and down, with dates as evidence), "## Connections" (2 or 3 lines, each in the form "When X, Y tends to follow. So: one specific thing to do", built from the counted connections above and the people involved; fewer if the counts do not support them), "## What to do this week" (3 specific actions, most important first), "## Try something new" (1 or 2 ideas I have not mentioned), "## Go easy on" (one thing to ease off or stop pushing, said kindly, never a warning). Say so plainly if there is too little data for a claim.';
   try{const text=await llm([{role:'user',content:prompt}],{system:'You are Inkling, a private journal that reviews patterns. Today is '+today+'. '+STYLES[cfg.style]+' You do not diagnose.',tier:'deep'});
-    data.reports.push(touch({id:uid(),createdAt:Date.now(),text:String(text||'').slice(0,12000),entries:js.length}));save()}catch(e){ui.error=e.message}
+    data.reports.push(touch({id:uid(),createdAt:Date.now(),text:String(text||'').slice(0,12000),entries:js.length}));save()}catch(e){ui.error=e.message;ui.errorFreeHint=!!e.suggestFree}
   ui.reporting=false;render()}
 
 /* ---------- tasks ---------- */
@@ -813,14 +867,14 @@ async function shrinkTask(t){
   if(!llmReady()){toast('Connect your LLM in Settings to break tasks down.');return}
   ui.shrinking=t.id;render();
   try{
-    const step=await llm([{role:'user',content:'Turn this stuck task into ONE tiny, concrete 5-minute first step I can actually start today. Start with a verb. Under 12 words. No quotes or preamble.\nTask: '+t.text}],{system:'You help people get unstuck with tiny first steps.',tier:'work'});
+    const step=await llm([{role:'user',content:'Turn this task into ONE tiny, concrete 5-minute first step I can actually start today. Start with a verb. Under 12 words. No quotes or preamble.\nTask: '+t.text}],{system:'You help people get unstuck with tiny first steps.',tier:'work'});
     ui.shrinking='';render();
     const clean=step.replace(/^["'\-\s•*]+|["'\s]+$/g,'').slice(0,200);
-    openSheet('<h4>A smaller first step</h4><p class="hint">Instead of tackling the whole thing: '+esc(t.text)+'</p><form data-form="shrinksave" data-id="'+t.id+'"><label>5-minute start</label><input type="text" name="text" value="'+esc(clean)+'" autofocus><div class="row" style="margin-top:14px"><button class="btn primary">Add first step</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>');
+    openSheet('<h4>Start smaller</h4><p class="hint">For: '+esc(t.text)+'</p><form data-form="shrinksave" data-id="'+t.id+'"><label>5-minute first step</label><input type="text" name="text" value="'+esc(clean)+'" autofocus><div class="row" style="margin-top:14px"><button class="btn primary">Add to Today</button><button type="button" class="btn" data-act="untangletask" data-id="'+t.id+'">Untangle why I\'m stuck</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>');
   }catch(e){ui.shrinking='';render();toast(e.message||'Could not break down task.')}
 }
 
-/* ---------- worry log: capture, predict, sort, park, check back ---------- */
+/* ---------- worry log & calm tools ---------- */
 function worrySheet(){const w=ui.worry;if(!w)return;const next=l=>'<div class="row" style="margin-top:14px"><button class="btn primary" data-act="worrynext">'+l+'</button><button class="btn" data-act="close">Cancel</button></div>';
   const html={1:'<h4>What is the worry?</h4><p class="hint">One sentence.</p><textarea id="w-text" rows="3" autofocus>'+esc(w.text||'')+'</textarea>'+next('Next'),
     2:'<h4>What exactly do you predict will happen?</h4><textarea id="w-pred" rows="3" autofocus></textarea><label for="w-date">Check back on</label><input type="date" id="w-date" value="'+addDays(ymd(),7)+'">'+next('Next'),
@@ -841,7 +895,7 @@ const cloud={root:null,ready:false,busy:false,again:false,seen:new Map(),state:C
     try{for(const k of COLS){const snap=await within(this.root.collection(k).get(),20000);remote[k]=snap.docs.map(d=>strip(d.data()||{})).filter(x=>x&&x.id);for(const x of remote[k])this.seen.set(k+'/'+x.id,x.updatedAt||0)}
       let wipedAt=0;try{const ms=await within(this.root.collection('meta').get(),20000);for(const d of ms.docs)if(d.id==='wipe')wipedAt=Number((d.data()||{}).at)||0}catch(e){}
       const before=JSON.stringify(strip(data));data=merge(normalize(remote),data);if(wipedAt)for(const k of COLS)data[k]=data[k].filter(x=>(x.updatedAt||0)>wipedAt);this.ready=true;this.state='ok';this.at=Date.now();
-      if(JSON.stringify(strip(data))!==before){flush();if(!ui.busy)render()}}
+      if(JSON.stringify(strip(data))!==before){flush();if(!ui.busy)render({background:true})}}
     catch(e){if(!this.ready)this.state='error'}this.pulling=false;clearTimeout(timer);paintCloud()},
   async push(){if(!this.ready){if(this.root&&!this.pulling&&Date.now()-(this.tried||0)>15000){this.tried=Date.now();await this.pull()}if(!this.ready)return}if(this.busy){this.again=true;return}this.busy=true;
     try{for(const k of COLS)for(const x of data[k]){const key=k+'/'+x.id;if((x.updatedAt||0)>(this.seen.has(key)?this.seen.get(key):-1)){const body=strip(x);await this.root.collection(k).doc(x.id).set(body);this.seen.set(key,body.updatedAt||0)}}
@@ -864,53 +918,74 @@ async function sync(quiet){if(syncing)return;if(!(cfg.supaUrl&&cfg.supaKey&&cfg.
     const w=await fetch(base+'?on_conflict=vault',{method:'POST',headers:{...h,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{vault:cfg.vault,data:strip(data),updated_at:new Date().toISOString()}])});
     if(!w.ok)throw new Error('Supabase '+w.status+': '+(await w.text()).slice(0,160));
     await flush();ui.syncMsg='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-    if(changed&&!ui.busy)render()}
+    if(changed&&!ui.busy)render({background:true})}
   catch(e){ui.syncMsg='Sync failed: '+(/Failed to fetch|NetworkError|Load failed/.test(e.message)?'could not reach Supabase':e.message)}
   syncing=false;paintSync();if(!quiet)toast(ui.syncMsg)}
 function paintSync(){const e=$('#syncmsg');if(e)e.textContent=ui.syncMsg}
 
-/* ---------- voice (Gemini Audio MediaRecorder + Claude dictation + Web Speech fallback) ---------- */
-const voice={on:false,base:'',fin:'',rec:null,mediaRec:null,chunks:[],stream:null,
+/* ---------- voice (Live recording bar + Gemini audio + Claude dictation + Web Speech) ---------- */
+const voice={on:false,mode:'',base:'',fin:'',rec:null,mediaRec:null,chunks:[],stream:null,timer:null,discard:false,autoSend:false,
   useGeminiAudio(){return isGemini()&&!!cfg.apiKey&&typeof MediaRecorder!=='undefined'&&navigator.mediaDevices&&typeof navigator.mediaDevices.getUserMedia==='function'},
   available(){return !!(env.dictation||this.useGeminiAudio()||(!CLAUDE&&(window.SpeechRecognition||window.webkitSpeechRecognition)))},
   set(on){this.on=on;const b=$('[data-act=mic]');if(b){b.classList.toggle('live',on);b.setAttribute('aria-pressed',on)}},
   write(t){const el=$('#input');if(!el)return;el.value=this.base+t;autosize(el);draft.set(el.value)},
-  async toggle(){if(this.on){this.stop();return}const el=$('#input');if(!el)return;this.base=el.value.trim()?el.value.replace(/\s+$/,'')+' ':'';this.fin='';
-    if(env.dictation){this.set(true);env.dictation.start().catch(e=>{this.set(false);toast(e&&e.code==='not_granted'?'Microphone was not allowed.':'Could not start dictation.')});return}
+  tick(){const el=$('#rectime');if(el){const m=Math.floor(ui.recSecs/60),s=String(ui.recSecs%60).padStart(2,'0');el.textContent=m+':'+s}},
+  async toggle(){if(this.on){this.finish(false);return}const el=$('#input');if(!el)return;this.base=el.value.trim()?el.value.replace(/\s+$/,'')+' ':'';this.fin='';
+    if(env.dictation){this.mode='claude';this.set(true);env.dictation.start().catch(e=>{this.set(false);toast(e&&e.code==='not_granted'?'Microphone was not allowed.':'Could not start dictation.')});return}
     if(this.useGeminiAudio()){
       try{
         const stream=await navigator.mediaDevices.getUserMedia({audio:true});
         const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
         const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-        this.chunks=[];this.stream=stream;this.mediaRec=mr;
+        this.chunks=[];this.stream=stream;this.mediaRec=mr;this.mode='audio';this.discard=false;this.autoSend=false;
         mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)this.chunks.push(ev.data)};
         mr.onstop=async()=>{
-          stream.getTracks().forEach(t=>t.stop());this.stream=null;this.mediaRec=null;this.set(false);
-          if(!this.chunks.length)return;
+          clearInterval(this.timer);this.timer=null;
+          stream.getTracks().forEach(t=>t.stop());this.stream=null;this.mediaRec=null;
+          ui.recording=false;ui.recSecs=0;this.set(false);
+          if(this.discard||!this.chunks.length){render();return}
           const blob=new Blob(this.chunks,{type:mr.mimeType||'audio/webm'});
-          if(blob.size<500)return;
-          toast('Transcribing voice note…');
+          if(blob.size<400){render();return}
+          ui.transcribing=true;render();
           try{
             const b64=await blobToBase64(blob);
             const cleanMime=(blob.type||'audio/webm').split(';')[0];
-            const text=await llmGemini([{role:'user',parts:[{inlineData:{mimeType:cleanMime,data:b64}},{text:'Transcribe this voice journal note faithfully in the speaker\'s exact words with clean punctuation. Return ONLY the transcript, no preamble.'}]}],{tier:'work'});
-            this.write(text.trim());toast('Voice note added.');
-          }catch(e){toast('Could not transcribe: '+(e.message||'error'))}
+            const text=await llmGemini([{role:'user',parts:[{inlineData:{mimeType:cleanMime,data:b64}},{text:'Transcribe this voice journal note faithfully in the speaker\'s exact words with clean punctuation. Remove false-start stutters without changing meaning. Return ONLY the transcript, no preamble.'}]}],{tier:'work'});
+            ui.transcribing=false;render();
+            this.write(text.trim());
+            if(this.autoSend&&text.trim()){actions.send()}
+            else toast('Voice note transcribed.');
+          }catch(e){ui.transcribing=false;render();toast('Could not transcribe: '+(e.message||'error'))}
         };
-        mr.start();this.set(true);toast('Recording… tap mic again to finish.');
+        mr.start();ui.recording=true;ui.recSecs=0;this.set(true);render();
+        this.timer=setInterval(()=>{ui.recSecs++;this.tick()},1000);
         return;
       }catch(e){if(e&&e.name==='NotAllowedError'){toast('Microphone was not allowed.');return}}
     }
     const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;
-    try{const r=new R();r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';
+    try{const r=new R();r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';this.mode='speech';
       r.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)this.fin+=x[0].transcript.trim()+' ';else interim+=x[0].transcript}this.write(this.fin+interim)};
       r.onend=()=>{this.rec=null;this.set(false)};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Microphone was not allowed.')};
       r.start();this.rec=r;this.set(true)}catch(e){toast('Voice is not available in this browser.')}},
-  stop(){if(env.dictation){try{env.dictation.stop().catch(()=>{})}catch(e){}}else if(this.mediaRec&&this.mediaRec.state!=='inactive'){try{this.mediaRec.stop()}catch(e){}}else if(this.rec){try{this.rec.stop()}catch(e){}}this.set(false)}};
+  finish(autoSend){this.discard=false;this.autoSend=!!autoSend;this.stop()},
+  cancel(){this.discard=true;this.autoSend=false;this.stop();toast('Recording cancelled.')},
+  stop(){clearInterval(this.timer);this.timer=null;if(env.dictation){try{env.dictation.stop().catch(()=>{})}catch(e){}}else if(this.mediaRec&&this.mediaRec.state!=='inactive'){try{this.mediaRec.stop()}catch(e){}}else if(this.rec){try{this.rec.stop()}catch(e){}}ui.recording=false;this.set(false)}};
+
+function stopSpeak(){if('speechSynthesis' in window){try{speechSynthesis.cancel()}catch(e){}}ui.speakingIdx=-1}
+function speakReply(idx,text){
+  if(!('speechSynthesis' in window)){toast('Read-aloud is not supported in this browser.');return}
+  if(ui.speakingIdx===idx){stopSpeak();render();return}
+  stopSpeak();
+  const u=new SpeechSynthesisUtterance(text);
+  u.onend=()=>{ui.speakingIdx=-1;if(ui.sid)render({background:true})};
+  u.onerror=()=>{ui.speakingIdx=-1};
+  ui.speakingIdx=idx;render();
+  speechSynthesis.speak(u);
+}
 
 function blobToBase64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result||'').split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(blob)})}
 async function handlePhoto(file){
-  if(!file||!isGemini()||!llmReady()){toast('Connect Google Gemini in Settings to scan photos or handwritten pages.');return}
+  if(!file||!isGemini()||!llmReady()){toast('Connect Google Gemini first to scan photos or handwritten pages.');return}
   toast('Reading image…');
   try{
     const imgUrl=URL.createObjectURL(file);
@@ -940,8 +1015,18 @@ function renderGate(){
     '<p class="hint" style="margin-top:14px">Your entries stay private to your account. Your Gemini API key is kept only on this device.</p></div></div>';
 }
 
-function render(){
+function isEditingOtherInput(){
+  const a=document.activeElement;
+  if(!a||a===document.body)return false;
+  if($('#sheet.on'))return true;
+  if(a.id==='input')return false;
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+}
+
+function render(opts={}){
   if(fb.enabled&&!fb.user){renderGate();return}
+  if(opts.background&&isEditingOtherInput()){ui.deferRender=true;return}
+  ui.deferRender=false;
   const nav=$('#nav');nav.style.display='';
   const app=$('#app');const s=cur();const main=$('#main');const key=s?'s:'+s.id:ui.tab;const keep=main.dataset.key===key?main.scrollTop:0;
   const old=$('#input');const val=old?old.value:null;const foc=!!old&&document.activeElement===old;
@@ -953,10 +1038,12 @@ function render(){
   main.dataset.key=key;main.scrollTop=keep;
   const t=$('#input');if(t){t.value=val!=null?val:draft.get();autosize(t);if(foc){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}}
   if(voice.on)voice.set(true)}
+
 const pip=m=>'<i class="pip '+(m?'m'+m:'')+'" title="'+(m?MOODS[m]:'No mood yet')+'"></i>';
 const micBtn=()=>voice.available()?'<button class="btn mic" data-act="mic" aria-label="Dictate" aria-pressed="false">'+MIC+'</button>':'';
 const camBtn=()=>isGemini()&&llmReady()?'<button class="btn cam" data-act="photo" aria-label="Scan photo or handwriting">'+svg(IC.cam)+'</button>':'';
 const moodRow=(s,label)=>'<div class="moodpick"><span>'+label+'</span>'+[1,2,3,4,5].map(n=>'<button data-act="mood" data-n="'+n+'" aria-label="'+MOODS[n]+'" class="'+(s&&s.mood===n?'on m'+n:'')+'">'+n+'</button>').join('')+'<span class="lbl">'+(s&&s.mood?MOODS[s.mood]+(s.moodSource==='ai'?' (auto)':''):'')+'</span></div>';
+const recBarHtml=()=>{const m=Math.floor(ui.recSecs/60),s=String(ui.recSecs%60).padStart(2,'0');return '<div class="recbar"><span class="recdot"></span><span class="rectime" id="rectime">'+m+':'+s+'</span><span class="waves"><i></i><i></i><i></i><i></i><i></i></span><button class="btn small" data-act="reccancel">Cancel</button><button class="btn small" data-act="rectranscribe">Text</button><button class="btn primary send" data-act="recsend" aria-label="Transcribe and send">'+svg(IC.send)+'</button></div>'};
 const PROMPTS=['What took less effort today than you expected?','What did you do on autopilot that went fine?','Describe one thing within arm\'s reach in detail.','Who made your day a little easier?','What would you tell a friend who had your exact day?','What can you stop carrying until Friday?','What did your body want today: rest, food, movement or quiet?','What small thing are you mildly looking forward to?','What did you handle this month that you were dreading?','If tomorrow only needed three things, which three?','What made you laugh, or nearly?','What is good enough as it is?','What is one thing you want to remember about today?','What surprised you this week?','What are you curious about right now?','What is a small win from the last 24 hours?','What would you do with a free afternoon and no guilt?','What did you eat, see or hear today that you enjoyed?','What is one thing you are proud of that nobody saw?','What would make tomorrow ten percent better?','Describe the weather inside your head, in one line.','What did you learn about someone today?','What would make today a good day?','Which part of your home do you like most, and why?'];
 function followUp(){if(isNight())return null;if(journals().some(s=>s.date===ymd()&&userCount(s)>0))return null;
   const src=journals().filter(s=>s.added&&s.added.nextPrompt&&(s.analyzedAt||0)>Date.now()-5*864e5).sort((a,b)=>(b.analyzedAt||0)-(a.analyzedAt||0))[0];return src?src.added.nextPrompt:null}
@@ -973,10 +1060,15 @@ function recRow(r){const l=recLink(r);return '<div class="rec"><span><span class
   (r.type==='do'?'<button class="x" data-act="quicktask" data-text="'+esc(r.title)+'">+ Task</button>':'')+
   '<button class="x" data-act="recsave" data-id="'+r.id+'">'+(r.saved?'Saved':'Save')+'</button>'+
   '<button class="x" data-act="rectried" data-id="'+r.id+'">'+(r.tried?'Tried ✓':'Mark tried')+'</button></div></span>'+
-  '<span class="votes"><button class="thumb'+(r.vote===1?' on':'')+'" data-act="vote" data-id="'+r.id+'" data-v="1" aria-label="More like this" aria-pressed="'+(r.vote===1)+'">👍</button><button class="thumb'+(r.vote===-1?' on':'')+'" data-act="vote" data-id="'+r.id+'" data-v="-1" aria-label="Not for me" aria-pressed="'+(r.vote===-1)+'">👎</button></span></div>'}
+  '<span class="votes"><button class="thumb'+(r.vote===1?' on':'')+'" data-act="vote" data-id="'+r.id+'" data-v="1" aria-label="More like this" aria-pressed="'+(r.vote===1)+'">'+svg(IC.thumbUp)+'</button><button class="thumb'+(r.vote===-1?' on':'')+'" data-act="vote" data-id="'+r.id+'" data-v="-1" aria-label="Not for me" aria-pressed="'+(r.vote===-1)+'">'+svg(IC.thumbDown)+'</button></span></div>'}
+function recapLoadingHtml(){
+  return '<div class="card recap"><span class="hint" style="margin:0"><span class="dots">Distilling your entry into tasks, mood &amp; ideas</span></span><div class="shimmer" style="width:62%"></div><div class="shimmer" style="width:90%"></div><div class="shimmer" style="width:45%"></div></div>';
+}
 function recapHtml(s,home){const a=s.added||{tasks:[],memories:[],done:[]};
-  const item=(kind,x)=>{const rec=x.id&&data[kind].find(r=>r.id===x.id);return rec&&!rec.deleted?'<div><span>'+esc(x.text)+'</span><button class="x" data-act="undoadd" data-kind="'+kind+'" data-id="'+x.id+'">Remove</button></div>':''};
-  const ts=a.tasks.map(x=>item('tasks',x)).join(''),ms=a.memories.map(x=>item('memories',x)).join('');
+  const taskItem=x=>{const rec=x.id&&data.tasks.find(r=>r.id===x.id);if(!rec||rec.deleted)return '';
+    return '<div><span>'+esc(x.text)+'</span><span style="display:inline-flex;align-items:center;gap:2px;flex:0 0 auto"><button class="ico'+(rec.focus?' on':'')+'" data-act="focus" data-id="'+rec.id+'" aria-label="Pin to focus">'+svg(rec.focus?IC.starFill:IC.star)+'</button><button class="x" data-act="undoadd" data-kind="tasks" data-id="'+rec.id+'">Remove</button></span></div>'};
+  const memItem=x=>{const rec=x.id&&data.memories.find(r=>r.id===x.id);return rec&&!rec.deleted?'<div><span>'+esc(x.text)+'</span><button class="x" data-act="undoadd" data-kind="memories" data-id="'+x.id+'">Remove</button></div>':''};
+  const ts=a.tasks.map(taskItem).join(''),ms=a.memories.map(memItem).join('');
   const steps=(a.steps||[]).map((x,i)=>x.added?'':'<div><span>'+esc(x.text)+'</span><button class="x" data-act="stepadd" data-id="'+s.id+'" data-i="'+i+'">Add to tasks</button></div>').join('');
   const recs=live(data.recs).filter(r=>r.sid===s.id);const night=home&&isNight();const shown=night?recs.filter(r=>r.type==='do'):recs;
   return '<div class="card'+(home?' recap':'')+'">'+(home?'<span class="hint" style="margin:0">Saved</span>':'')+'<b style="display:block">'+esc(s.title||'Entry')+'</b><div>'+esc(s.summary)+'</div><div style="margin-top:8px">'+[...s.emotions,...s.topics].map(t=>'<button class="tag" data-act="filtertag" data-tag="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
@@ -989,19 +1081,26 @@ function recapHtml(s,home){const a=s.added||{tasks:[],memories:[],done:[]};
 function tally(){const w=live(data.worries).filter(x=>['no','partly','yes'].includes(x.outcome));return{n:w.length,no:w.filter(x=>x.outcome==='no').length}}
 const dueLabel=(d,today)=>d===today?'Today':d===addDays(today,1)?'Tomorrow':d===addDays(today,-1)?'Yesterday':fmtDay(d);
 const taskRow=(t,today)=>{
-  const stuck=!t.done&&((t.deferCount||0)>=2||(t.due&&t.due<addDays(today,-3)));
   const srcExists=t.source&&data.sessions.some(s=>s.id===t.source&&!s.deleted);
-  const meta=[t.due?esc(dueLabel(t.due,today))+(t.time?', '+esc(t.time):''):'',t.repeat&&REPEAT[t.repeat]?REPEAT[t.repeat].toLowerCase():'',t.source&&!t.done?(srcExists?'<span data-act="open" data-id="'+t.source+'" style="color:var(--accent);text-decoration:underline;cursor:pointer">from your journal</span>':'from your journal'):''].filter(Boolean).join(' · ');
-  return '<div class="task '+(t.done?'done':'')+'"><button class="check" data-act="toggle" data-id="'+t.id+'" aria-label="'+(t.done?'Mark not done':'Mark done')+'">'+(t.done?'✓':'')+'</button><button class="body" data-act="edittask" data-id="'+t.id+'">'+(esc(t.text)||'<span style="color:var(--muted)">Untitled</span>')+
-  (meta?'<span class="due">'+meta+'</span>':'')+'</button><span class="tacts">'+
-  (!t.done?'<button class="star'+(t.focus?' on':'')+'" data-act="focus" data-id="'+t.id+'" aria-label="'+(t.focus?'Remove from focus':'Pin as focus')+'">'+(t.focus?'★':'☆')+'</button>':'')+
-  (stuck&&llmReady()?'<button class="x" data-act="shrink" data-id="'+t.id+'"'+(ui.shrinking===t.id?' disabled':'')+'>'+(ui.shrinking===t.id?'…':'Shrink')+'</button>':'')+
+  const dueText=[t.due?esc(dueLabel(t.due,today))+(t.time?', '+esc(t.time):''):'',t.repeat&&REPEAT[t.repeat]?REPEAT[t.repeat].toLowerCase():''].filter(Boolean).join(' · ');
+  const showSrc=t.source&&!t.done;
+  return '<div class="task '+(t.done?'done':'')+'"><button class="check" data-act="toggle" data-id="'+t.id+'" aria-label="'+(t.done?'Mark not done':'Mark done')+'">'+(t.done?'✓':'')+'</button>'+
+  '<div class="tmain"><button class="body" data-act="edittask" data-id="'+t.id+'">'+(esc(t.text)||'<span style="color:var(--muted)">Untitled</span>')+'</button>'+
+  (dueText||showSrc?'<div class="meta">'+(dueText?'<span>'+dueText+'</span>':'')+(dueText&&showSrc?'<span>·</span>':'')+(showSrc?(srcExists?'<button class="srcpill" data-act="open" data-id="'+t.source+'">from your journal ↗</button>':'<span>from your journal</span>'):'')+'</div>':'')+
+  '</div><span class="tacts">'+
+  (!t.done?'<button class="ico'+(t.focus?' on':'')+'" data-act="focus" data-id="'+t.id+'" aria-label="'+(t.focus?'Remove from focus':'Pin as focus')+'">'+svg(t.focus?IC.starFill:IC.star)+'</button>':'')+
+  (!t.done&&llmReady()?'<button class="ico spark" data-act="shrink" data-id="'+t.id+'" aria-label="Break into 5-minute step" title="Help me start"'+(ui.shrinking===t.id?' disabled':'')+'>'+(ui.shrinking===t.id?'…':svg(IC.spark))+'</button>':'')+
   (!t.done&&t.due&&t.due<=today?'<button class="x defer" data-act="defer" data-id="'+t.id+'" aria-label="Move to tomorrow">Tomorrow</button>':'')+'</span></div>'};
 function parseWhen(text){const today=ymd();const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];let due='',time='';
   let m=text.match(/\s+at\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*$/i);if(m){let h=+m[1];const mi=+(m[2]||0);const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h<24&&mi<60&&(ap||m[2]||h>12)){time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');text=text.slice(0,m.index)}}
   m=text.match(/\s+(?:on\s+|by\s+)?(today|tonight|tomorrow|tmrw|next week|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s*$/i);
   if(m){const w=m[1].toLowerCase();if(w==='today'||w==='tonight')due=today;else if(w==='tomorrow'||w==='tmrw')due=addDays(today,1);else if(w==='next week')due=addDays(today,7);else{const i=days.findIndex(d=>d.startsWith(w.slice(0,3)));const now=parseYmd(today).getDay();due=addDays(today,((i-now+7)%7)||7)}text=text.slice(0,m.index)}
   if(time&&!due)due=today;return{text:text.trim(),due,time}}
+
+function orderedGuides(){
+  const h=new Date().getHours();
+  return h<12?['morning','untangle','gratitude','evening','weekly']:h>=17?['evening','gratitude','untangle','weekly','morning']:['untangle','gratitude','morning','evening','weekly'];
+}
 
 function viewJournal(){const today=ymd();const all=data.sessions.filter(visible).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const due=live(data.tasks).filter(t=>!t.done&&((t.due&&t.due<=today)||t.focus)).sort((a,b)=>(b.focus?1:0)-(a.focus?1:0)||(a.due||'9')<(b.due||'9')?-1:1);
@@ -1010,25 +1109,30 @@ function viewJournal(){const today=ymd();const all=data.sessions.filter(visible)
   const nudgeReview=llmReady()&&!isNight()&&week>=3&&(!rep||rep.createdAt<Date.now()-6*864e5);
   const nudgeBackup=!isNight()&&!CLAUDE&&!fb.enabled&&!(cfg.supaUrl&&cfg.supaKey&&cfg.vault)&&all.length>=5&&(cfg.lastBackup||0)<Date.now()-14*864e5;
   const cloudDown=CLAUDE&&['local','slow','error','full'].includes(cloud.state);
-  const rs=ui.recap&&data.sessions.find(s=>s.id===ui.recap&&!s.deleted&&s.analyzedAt);
+  const rsObj=ui.recap&&data.sessions.find(s=>s.id===ui.recap&&!s.deleted);
+  const rsReady=rsObj&&rsObj.analyzedAt&&!rsObj._analyzing;
+  const rsLoading=rsObj&&(rsObj._analyzing||needsAnalysis(rsObj));
   const wdue=isNight()?null:live(data.worries).filter(w=>!w.outcome&&w.checkDate&&w.checkDate<=today).sort((a,b)=>a.checkDate<b.checkDate?-1:1)[0];
   const openWorries=live(data.worries).filter(w=>!w.outcome);
   const worryTimeCard=!night&&cfg.worryHour!==''&&h>=+cfg.worryHour&&openWorries.length>0;
   const look=isNight()||ui.lookOff?null:journals().find(s=>s.mood>=4&&s.title&&[7,30,365].some(n=>s.date===addDays(today,-n)));
   const tpls=live(data.templates);
-  return '<div class="headbar"><div><h1>'+hello+(cfg.name?', '+esc(cfg.name):'')+'<i></i></h1><p class="sub">'+esc(fmtDay(today,true))+(md>1?' · '+md+' days written this month':'')+'</p></div>'+(fb.enabled?'<button class="ibtn" data-act="hide" aria-label="Hide screen for privacy" title="Hide screen">'+svg(IC.eye)+'</button>':'')+'</div>'+
-  (llmReady()?'':CLAUDE?'<div class="banner"><span>'+(env.denied?'Claude is switched off for this page, so there are no replies. Reload to be asked again. Entries still save.':'Claude replies are not available in this view. Entries still save.')+'</span></div>':'<div class="banner"><span>Connect an LLM to get replies and insights.</span><button class="btn small" data-act="tab" data-tab="settings">Set up</button></div>')+
+  return '<div class="headbar"><div><h1>'+hello+(cfg.name?', '+esc(cfg.name):'')+'<i></i></h1><p class="sub">'+esc(fmtDay(today,true))+(md>1?' · '+md+' days written this month':'')+'</p></div>'+
+  '<div class="headacts">'+(fb.enabled?'<button class="ibtn muted" data-act="hide" aria-label="Hide screen for privacy" title="Hide screen">'+svg(IC.eye)+'</button>':'')+'</div></div>'+
+  (llmReady()?'':CLAUDE?'<div class="banner"><span>'+(env.denied?'Claude is switched off for this page, so there are no replies. Reload to be asked again. Entries still save.':'Claude replies are not available in this view. Entries still save.')+'</span></div>':'<div class="banner"><span>Connect an LLM to get replies and insights.</span><button class="btn small primary" data-act="quicksetup">Set up</button></div>')+
   (cloudDown?'<div class="banner"><span>'+esc(cloud.label())+'</span></div>':'')+
   (night?'<p class="sub" style="margin-top:-8px">It is late. Put it down here; it will keep until morning.</p>':'')+
   '<div class="today"><span class="hint" style="margin:0 2px 6px;display:block">New entry</span>'+(ui.prompt?'<div class="pq"><span id="homeq">'+esc(ui.prompt.text)+'</span><button class="x" data-act="promptclear" aria-label="Remove prompt">×</button></div>':'')+
   '<textarea id="input" rows="2" placeholder="Write anything." aria-label="New journal entry"></textarea>'+
-  '<div class="bar">'+micBtn()+camBtn()+(night?'':'<button class="btn small" data-act="prompt">'+(ui.prompt?'Another prompt':'Give me a prompt')+'</button>')+'<span style="flex:1"></span><button class="btn primary" data-act="send">Send</button></div><div class="bar">'+moodRow(t,'Mood now')+'</div></div>'+
-  '<div class="rowlbl">Feel-better tools</div><div class="tools">'+[['worry','Park a worry'],['thought','Check a thought'],['steady','Breathe'],['ground','Ground']].map(o=>'<button class="btn" data-act="'+o[0]+'">'+svg(IC[o[0]])+'<span>'+o[1]+'</span></button>').join('')+'</div>'+
-  (night?'':'<div class="rowlbl">Guided entries</div><div class="chips">'+['morning','evening','gratitude','untangle','weekly'].map(k=>'<button class="btn small" data-act="new" data-kind="'+k+'">'+KINDS[k]+'</button>').join('')+tpls.map(x=>'<button class="btn small" data-act="newtpl" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'<button class="btn small" data-act="new" data-kind="ask">Ask your journal</button><button class="btn small" data-act="addtpl">+ New guide</button></div>')+
-  (rs?recapHtml(rs,true):'')+
-  (wdue?'<div class="card"><span class="hint" style="margin:0">A prediction is due</span><div>'+esc(wdue.prediction||wdue.text)+'</div><div class="hint">Did it happen?</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="no">No</button><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="partly">Partly</button><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="yes">Yes</button></div></div>':'')+
-  (worryTimeCard?'<div class="card"><span class="hint" style="margin:0">Worry time</span>'+openWorries.slice(0,3).map(w=>'<div class="task"><span class="body">'+esc(w.text)+'<span class="due">check '+esc(fmtDay(w.checkDate))+'</span></span><button class="x" data-act="worrydrop" data-id="'+w.id+'">Let go</button></div>').join('')+'</div>':'')+
+  (ui.recording?'<div class="bar">'+recBarHtml()+'</div>':ui.transcribing?'<div class="bar"><span class="hint" style="margin:0"><span class="dots">Transcribing voice note</span></span></div>':
+    '<div class="bar">'+micBtn()+camBtn()+(night?'':'<button class="btn small" data-act="prompt">'+(ui.prompt?'Another prompt':'Give me a prompt')+'</button>')+'<span style="flex:1"></span><button class="btn primary" data-act="send">Send</button></div>')+
+  '<div class="bar">'+moodRow(t,'Mood now')+'</div></div>'+
+  (rsLoading?recapLoadingHtml():rsReady?recapHtml(rsObj,true):'')+
   (due.length&&!night?'<div class="card"><span class="hint" style="margin:0">'+due.length+' task'+(due.length>1?'s':'')+' for today</span>'+due.slice(0,3).map(x=>taskRow(x,today)).join('')+(due.length>3?'<button class="x" data-act="tab" data-tab="tasks">See all '+due.length+'</button>':'')+'</div>':'')+
+  '<div class="tools">'+[['worry','Park a worry'],['thought','Check a thought'],['steady','Breathe'],['ground','Ground']].map(o=>'<button class="btn" data-act="'+o[0]+'">'+svg(IC[o[0]])+'<span>'+o[1]+'</span></button>').join('')+'</div>'+
+  (night?'':'<div class="rowlbl">Guided entries</div><div class="chips">'+orderedGuides().map(k=>'<button class="btn small" data-act="new" data-kind="'+k+'">'+KINDS[k]+'</button>').join('')+tpls.map(x=>'<button class="btn small" data-act="newtpl" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'<button class="btn small" data-act="new" data-kind="ask">Ask your journal</button><button class="btn small" data-act="addtpl">+ New guide</button></div>')+
+  (wdue?'<div class="card"><span class="hint" style="margin:0">A prediction is due</span><div>'+esc(wdue.prediction||wdue.text)+'</div><div class="hint">Did it happen?</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="no">No</button><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="partly">Partly</button><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="yes">Yes</button></div></div>':'')+
+  (worryTimeCard?'<div class="card"><span class="hint" style="margin:0">Worry time</span>'+openWorries.slice(0,3).map(w=>'<div class="task"><div class="tmain"><span class="body">'+esc(w.text)+'</span><div class="meta">check '+esc(fmtDay(w.checkDate))+'</div></div><button class="x" data-act="worrydrop" data-id="'+w.id+'">Let go</button></div>').join('')+'</div>':'')+
   (look?'<div class="card"><span class="hint" style="margin:0">A good day, '+esc(fmtDay(look.date))+'</span><div>'+esc(look.title)+'</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="open" data-id="'+look.id+'">Read it</button><button class="btn small" data-act="lookoff">Not now</button></div></div>':'')+
   (nudgeReview?'<div class="card"><div>You wrote '+week+' entries this week. Want the patterns and what to do next?</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="reviewnow">Review my month</button></div></div>':'')+
   (nudgeBackup?'<div class="card"><div>Your journal lives only in this browser. Keep a copy.</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="export" data-fmt="json">Back up now</button></div></div>':'')+
@@ -1045,22 +1149,25 @@ function entryList(list,cut){if(!list.length)return '<div class="empty">No entri
   return [...days.keys()].sort().reverse().map(d=>{const rows=days.get(d).sort((a,b)=>b.at-a.at);const ms=rows.filter(r=>r.mood).map(r=>r.mood).reverse();
     return '<div class="day"><div class="dayh"><span>'+(d===today?'Today':d===yest?'Yesterday':esc(fmtDay(d)))+'</span>'+(ms.length>1?'<span class="trail" title="Mood through the day">'+ms.map(m=>'<i class="pip m'+m+'"></i>').join('')+'</span>':'')+'</div><div class="line">'+rows.map(r=>r.html).join('')+'</div></div>'}).join('')}
 
-function renderSession(s){const ask=s.kind==='ask';const tpl=getTemplate(s);const kLabel=tpl?tpl.name:KINDS[s.kind];
-  let h='<div class="shead"><button class="ibtn" data-act="back" aria-label="Back">'+svg(IC.back)+'</button><span class="t"><button class="tbtn" data-act="editdate" title="Change entry date">'+esc(kLabel)+' · '+esc(fmtDay(s.date))+'</button></span><button class="ibtn danger" data-act="delsession" aria-label="Delete this entry">'+svg(IC.trash)+'</button></div>';
+function renderSession(s){const ask=s.kind==='ask';const tpl=getTemplate(s);const kLabel=tpl?tpl.name:KINDS[s.kind];const hasUser=userCount(s)>0;
+  let h='<div class="shead"><button class="ibtn" data-act="back" aria-label="Back">'+svg(IC.back)+'</button><span class="t"><button class="tbtn" data-act="editdate" title="Change entry date">'+esc(kLabel)+' · '+esc(fmtDay(s.date))+'</button></span>'+
+    (hasUser&&!ask&&llmReady()?'<button class="btn primary donebtn" data-act="done"'+(ui.busy?' disabled':'')+'>Done</button>':'')+
+    '<button class="ibtn muted" data-act="sessionmenu" aria-label="Entry options">'+svg(IC.more)+'</button></div>';
   if(!ask)h+='<div style="margin:2px 0 14px">'+moodRow(s,'Mood')+'</div>';
   if(!ask&&s.date<ymd())h+='<div class="msg note" style="margin:-4px 0 14px">An earlier entry. Writing below adds to it. For a fresh one, go back and write on the home screen.</div>';
   s.messages.forEach((m,idx)=>{if(m.hidden){h+='<div class="msg note">'+esc(m.label||'…')+'</div>';return}
     if(m.pending)h+='<div class="msg assistant" id="pending" aria-live="polite">'+(m.content?md(splitReply(m.content).text):'<span class="dots">Thinking</span>')+'</div>';
     else if(m.role==='user')h+='<div class="msg user">'+esc(m.content)+'<button class="medit" data-act="editmsg" data-i="'+idx+'" aria-label="Edit message">Edit</button></div>';
-    else{const r=splitReply(m.content);h+='<div class="msg assistant">'+md(r.text)+'</div>'+actsHtml(isNight()?r.acts.filter(a=>!MEDIA[a.k]):r.acts)}});
+    else{const r=splitReply(m.content);const canSpeak='speechSynthesis' in window;
+      h+='<div class="msg assistant">'+md(r.text)+(canSpeak?'<div class="mfoot"><button class="micon'+(ui.speakingIdx===idx?' on':'')+'" data-act="speak" data-i="'+idx+'" aria-label="'+(ui.speakingIdx===idx?'Stop reading':'Listen')+'">'+svg(IC.vol)+'<span>'+(ui.speakingIdx===idx?'Stop':'Listen')+'</span></button></div>':'')+'</div>'+actsHtml(isNight()?r.acts.filter(a=>!MEDIA[a.k]):r.acts)}});
   if(!s.messages.length)h+='<div class="empty">'+(ask?'Ask anything about your own journal.<br>For example: What keeps draining me? What did I decide about the move?':'Start anywhere. One line is enough.')+'</div>';
-  if(ui.error)h+='<div class="err">'+esc(ui.error)+' <button class="btn small" data-act="retry">Retry</button></div>';
+  if(ui.error)h+='<div class="err"><span>'+esc(ui.error)+'</span><button class="btn small" data-act="retry">Retry</button>'+(ui.errorFreeHint?'<button class="btn small primary" data-act="switchfree">Switch to Gemini 4 Hydrogen (Free tier)</button>':'')+'</div>';
   if(ui.analyzing)h+='<div class="msg note"><span class="dots">Reading your entry</span></div>';
   else if(!ask&&s.analyzedAt&&s.analyzedCount===userCount(s))h+=recapHtml(s,false);
   $('#main').innerHTML=h;
-  const hasUser=userCount(s)>0;
-  $('#composer').innerHTML=(hasUser&&!ask&&llmReady()?'<div class="chips">'+(s.messages.filter(m=>m.hidden&&m.label==='Went deeper').length<2&&!isNight()?'<button class="btn small" data-act="deeper"'+(ui.busy?' disabled':'')+'>Go deeper</button>':'')+(canAdvise(s)?'<button class="btn small" data-act="advise"'+(ui.busy?' disabled':'')+'>What should I do?</button>':'')+'<button class="btn small primary" data-act="done"'+(ui.busy||ui.analyzing?' disabled':'')+'>Done</button></div>':'')+
-  '<div class="in"><textarea id="input" rows="1" placeholder="'+(ask?'Ask your journal…':hasUser?'Reply, or add to this entry…':'Write…')+'" aria-label="'+(ask?'Question':'Add to this entry')+'"></textarea>'+micBtn()+camBtn()+(ui.busy?'<button class="btn send" data-act="stop" aria-label="Stop">'+svg(IC.stop)+'</button>':'<button class="btn primary send" data-act="send" aria-label="'+(!ask&&s.date<ymd()?'Add to this entry':'Send')+'">'+svg(IC.send)+'</button>')+'</div>'}
+  const chips=(hasUser&&!ask&&llmReady()&&!ui.recording?'<div class="chips">'+(s.messages.filter(m=>m.hidden&&m.label==='Went deeper').length<2&&!isNight()?'<button class="btn small" data-act="deeper"'+(ui.busy?' disabled':'')+'>Go deeper</button>':'')+(canAdvise(s)?'<button class="btn small" data-act="advise"'+(ui.busy?' disabled':'')+'>What should I do?</button>':'')+'</div>':'');
+  $('#composer').innerHTML=chips+(ui.recording?recBarHtml():ui.transcribing?'<div class="recbar"><span class="hint" style="margin:0"><span class="dots">Transcribing voice note</span></span></div>':
+    '<div class="in"><textarea id="input" rows="1" placeholder="'+(ask?'Ask your journal…':hasUser?'Reply, or add to this entry…':'Write…')+'" aria-label="'+(ask?'Question':'Add to this entry')+'"></textarea>'+micBtn()+camBtn()+(ui.busy?'<button class="btn send" data-act="stop" aria-label="Stop">'+svg(IC.stop)+'</button>':'<button class="btn primary send" data-act="send" aria-label="'+(!ask&&s.date<ymd()?'Add to this entry':'Send')+'">'+svg(IC.send)+'</button>')+'</div>')}
 function autosize(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,window.innerHeight*.38)+'px'}
 
 function viewTasks(){const today=ymd();const all=live(data.tasks);const open=all.filter(t=>!t.done);const done=all.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));const by=(a,b)=>(a.due+(a.time||'99'))<(b.due+(b.time||'99'))?-1:1;
@@ -1073,14 +1180,23 @@ function viewTasks(){const today=ymd();const all=live(data.tasks);const open=all
   (open.length?groups.filter(g=>g[1].length).map(g=>'<div class="tgroup"><div class="dayh"><span>'+g[0]+'</span><span class="hint" style="margin:0;font-weight:400">'+g[1].length+'</span></div><div class="card tcard">'+g[1].map(t=>taskRow(t,today)).join('')+'</div></div>').join(''):'<div class="empty">Nothing on your list.<br>Things you say you will do in an entry land here.</div>')+
   (done.length?'<div class="row" style="justify-content:center;margin-top:16px"><button class="btn small" data-act="showdone">'+(ui.showDone?'Hide':'Show')+' done ('+done.length+')</button></div>'+(ui.showDone?'<div class="card tcard" style="margin-top:10px">'+done.slice(0,100).map(t=>taskRow(t,today)).join('')+'</div>':''):'')}
 
-function viewMemory(){const m=live(data.memories).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+function viewMemory(){
+  const m=live(data.memories).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const savedRecs=live(data.recs).filter(r=>r.saved).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  return '<h1>Memory</h1><p class="sub">What Inkling keeps in mind in every conversation. Entries add to this; you can edit or remove anything.</p>'+
-  '<form class="addrow" data-form="addmem"><input type="text" name="text" placeholder="Remember that…" autocomplete="off" aria-label="New memory"><button class="btn primary">Add</button></form>'+
-  (m.length?'<div style="margin-top:10px">'+m.map(x=>'<div class="task"><button class="body" data-act="editmem" data-id="'+x.id+'">'+esc(x.text)+(x.source?'<span class="due">from your journal</span>':'')+'</button></div>').join('')+'</div>':'<div class="empty">Nothing remembered yet.</div>')+
-  (savedRecs.length?'<h2>Saved for you</h2><div class="card">'+savedRecs.slice(0,25).map(recRow).join('')+'</div>':'')+
-  tasteHtml()}
-function tasteHtml(){const v=live(data.recs).filter(r=>r.vote).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(!v.length)return '';return '<h2>Your taste</h2><p class="hint" style="margin:0 0 6px">From your thumbs. New recommendations lean on this.</p>'+v.slice(0,30).map(recRow).join('')}
+  const voted=live(data.recs).filter(r=>r.vote).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const sub=ui.memTab||'facts';
+  const seg='<div class="seg" role="tablist">'+[['facts','Facts ('+m.length+')'],['saved','Saved ('+savedRecs.length+')'],['taste','Taste ('+voted.length+')']].map(([k,l])=>'<button role="tab" aria-selected="'+(sub===k)+'" class="'+(sub===k?'on':'')+'" data-act="memtab" data-mt="'+k+'">'+l+'</button>').join('')+'</div>';
+  let body='';
+  if(sub==='saved'){
+    body=savedRecs.length?'<div class="card">'+savedRecs.slice(0,40).map(recRow).join('')+'</div>':'<div class="empty">No saved ideas yet.<br>Tap Save on any video, podcast, book, or activity from a recap.</div>';
+  }else if(sub==='taste'){
+    body=voted.length?'<p class="hint" style="margin:0 0 8px">From your thumbs. New recommendations lean on this.</p><div class="card">'+voted.slice(0,40).map(recRow).join('')+'</div>':'<div class="empty">No ratings yet.<br>Tap thumbs up or down on recommendations so Inkling learns your taste.</div>';
+  }else{
+    body='<form class="addrow" data-form="addmem"><input type="text" name="text" placeholder="Remember that…" autocomplete="off" aria-label="New memory"><button class="btn primary">Add</button></form>'+
+    (m.length?'<div style="margin-top:10px">'+m.map(x=>'<div class="task"><div class="tmain"><button class="body" data-act="editmem" data-id="'+x.id+'">'+esc(x.text)+'</button>'+(x.source?'<div class="meta">from your journal</div>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Nothing remembered yet.</div>')+
+    (voted.length?'<h2>Your taste</h2><p class="hint" style="margin:0 0 6px">From your thumbs. New recommendations lean on this.</p>'+voted.slice(0,8).map(recRow).join(''):'');
+  }
+  return '<h1>Memory</h1><p class="sub">What Inkling keeps in mind in every conversation, plus your saved shelf.</p>'+seg+body}
 
 function insightData(){const js=journals();const today=ymd();const by={};for(const s of js)if(s.mood){(by[s.date]=by[s.date]||[]).push(s.mood)}
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -1158,10 +1274,10 @@ function connHtml(){const D=connData();if(!D.N)return '';const nodes=connNodes(D
   return '<h2>How things connect</h2><div class="card"><div class="legend"><span><i style="background:#2aa58c"></i>Topics</span><span><i style="background:#f1b740"></i>Feelings</span><span><i style="background:#e7745a"></i>People</span></div>'+netSvg(D,nodes)+detail+
     (facts.length?facts.map(x=>'<div class="conn">'+esc(x)+'</div>').join(''):D.N<3?'<div class="conn hint">Patterns between them appear after a few more entries.</div>':'')+'</div>'+
     (ppl.length?'<h2>Key people</h2><div class="card">'+ppl.map(k=>{const co=Object.keys(D.n).filter(o=>o[0]==='t'&&D.pc(k,o)>0).sort((a,b)=>D.pc(k,b)-D.pc(k,a))[0];
-      return '<div class="task"><button class="body" data-act="filtertag" data-tag="'+esc(k.slice(2))+'">'+esc(k.slice(2))+'<span class="due">'+D.n[k]+' entr'+(D.n[k]>1?'ies':'y')+(co?' · mostly around '+esc(co.slice(2)):'')+'</span></button></div>'}).join('')+'</div>':'')}
+      return '<div class="task"><div class="tmain"><button class="body" data-act="filtertag" data-tag="'+esc(k.slice(2))+'">'+esc(k.slice(2))+'</button><div class="meta">'+D.n[k]+' entr'+(D.n[k]>1?'ies':'y')+(co?' · mostly around '+esc(co.slice(2)):'')+'</div></div></div>'}).join('')+'</div>':'')}
 function worriesHtml(){const all=live(data.worries);if(!all.length)return '';const t=tally();const open=all.filter(w=>!w.outcome).sort((a,b)=>(a.checkDate||'')<(b.checkDate||'')?-1:1);
   return '<h2>Worries</h2><div class="card">'+(t.n?'<div><b>'+t.no+' of '+t.n+'</b> things you worried about did not happen.</div>':'<div class="hint" style="margin:0">Your tally starts when the first prediction comes due.</div>')+
-  open.map(w=>'<div class="task"><span class="body">'+esc(w.prediction||w.text)+'<span class="due">'+(w.solvable?'Step planned':'Parked')+' · check '+esc(fmtDay(w.checkDate))+'</span></span><button class="x" data-act="worrydrop" data-id="'+w.id+'">Let go</button></div>').join('')+'</div>'}
+  open.map(w=>'<div class="task"><div class="tmain"><span class="body">'+esc(w.prediction||w.text)+'</span><div class="meta">'+(w.solvable?'Step planned':'Parked')+' · check '+esc(fmtDay(w.checkDate))+'</div></div><button class="x" data-act="worrydrop" data-id="'+w.id+'">Let go</button></div>').join('')+'</div>'}
 function viewInsights(){const I=insightData();const f=v=>v==null?'–':v.toFixed(1);
   if(!I.js.length)return '<h1>Insights</h1>'+(worriesHtml()||'<div class="empty">Insights appear after your first few entries.</div>');
   const delta=I.last7!=null&&I.prev7!=null?I.last7-I.prev7:null;
@@ -1179,9 +1295,47 @@ function viewInsights(){const I=insightData();const f=v=>v==null?'–':v.toFixed
   (I.topics.length||I.emotions.length?'<h2>Top topics &amp; feelings</h2><div class="card">'+(I.topics.length?'<div class="hint" style="margin:0 0 6px">Topics (tap to filter)</div>'+bars(I.topics):'')+(I.emotions.length?'<div class="hint" style="margin:12px 0 6px">Feelings (tap to filter)</div>'+bars(I.emotions):'')+'</div>':'')+
   connHtml()+
   worriesHtml()+
-  '<h2>Patterns and what to do</h2>'+(ui.error?'<div class="err">'+esc(ui.error)+'</div>':'')+
+  '<h2>Patterns and what to do</h2>'+(ui.error?'<div class="err"><span>'+esc(ui.error)+'</span>'+(ui.errorFreeHint?'<button class="btn small primary" data-act="switchfree">Switch to Gemini 4 Hydrogen (Free tier)</button>':'')+'</div>':'')+
   (rep?'<div class="card report">'+md(rep.text)+'<div class="hint">'+new Date(rep.createdAt).toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · from '+(rep.entries||0)+' entries</div></div>':'')+
   '<button class="btn '+(rep?'':'primary')+'" data-act="report"'+(ui.reporting?' disabled':'')+'>'+(ui.reporting?'Thinking…':rep?'Refresh review':'Review my last 30 days')+'</button>'}
+
+function activeComboKey(){
+  if(cfg.provider!=='gemini')return '';
+  for(const[k,c] of Object.entries(GEMINI_COMBOS)){
+    if(cfg.model===c.model&&(cfg.deepModel||cfg.model)===c.deepModel&&(cfg.workModel||cfg.model)===c.workModel)return k;
+  }
+  return '';
+}
+
+function llmCardHtml(compact){
+  const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(typeof l==='string'?l:l.label)+'</option>').join('');
+  const gem=cfg.provider==='gemini';
+  const modelList=ui.models.length?ui.models:(gem?GEMINI_PRESETS:[]);
+  const gemOpts=(val,allowSame)=>{const seen=new Set();const all=[...(allowSame?['']:[]),...(val?[val]:[]),...modelList,...GEMINI_PRESETS];return all.filter(m=>{if(seen.has(m))return false;seen.add(m);return true}).map(m=>'<option value="'+esc(m)+'"'+(m===(val||'')?' selected':'')+'>'+esc(m?(GEMINI_LABELS[m]||m):'Same as daily model')+'</option>').join('')};
+  const usage=usageLabel();
+  const ready=llmReady();
+  const cKey=activeComboKey();
+  const baseField='<label for="s-base">Base URL</label><input type="url" id="s-base" data-cfg="baseUrl" value="'+esc(cfg.baseUrl)+'" placeholder="https://…/v1" autocomplete="off" autocapitalize="off">';
+  const combosHtml=gem?'<label style="margin-top:12px">2. Pick a Gemini 4 setup</label><div class="combos">'+Object.entries(GEMINI_COMBOS).map(([k,c])=>'<button type="button" class="combo'+(cKey===k?' on':'')+'" data-act="combo" data-k="'+k+'"><span><b>'+esc(c.label)+'</b><span>'+esc(c.sub)+'</span></span><span class="badge">'+esc(c.badge)+'</span></button>').join('')+'</div>':'';
+  return '<div class="'+(compact?'':'card')+'" id="llm-setup">'+
+    '<span class="pill '+(ready?'ok':'need')+'">'+(ready?'● Ready · '+esc(GEMINI_LABELS[cfg.model]?cfg.model:cfg.model):'● Paste your '+(gem?'Gemini ':'')+'API key to start')+'</span>'+
+    '<label for="s-key" style="margin-top:6px">'+(gem?'1. Gemini API key':'API key')+'</label>'+
+    '<div class="keyrow"><input type="'+(ui.showKey?'text':'password')+'" id="s-key" data-cfg="apiKey" value="'+esc(cfg.apiKey)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="'+(cfg.provider==='ollama'?'Not needed for Ollama':gem?'Paste key starting with AIza…':'Paste your API key')+'"'+(compact?' autofocus':'')+'><button type="button" class="btn small" data-act="togglekey">'+(ui.showKey?'Hide':'Show')+'</button></div>'+
+    (gem?'<a class="aistudio" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free Gemini API key at Google AI Studio ↗</a>':'')+
+    combosHtml+
+    (gem?'':'<label for="s-model">Model</label><input type="text" id="s-model" data-cfg="model" value="'+esc(cfg.model)+'" list="models" placeholder="Type a model name or load the list" autocomplete="off" autocapitalize="off"><datalist id="models">'+modelList.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+baseField)+
+    '<div class="row" style="margin-top:14px"><button class="btn primary small" data-act="test">Test connection</button>'+(compact?'<button class="btn small" data-act="close">Done</button>':'<button class="btn small" data-act="models">Load models</button>')+'<span class="hint" id="testmsg" style="margin:0">'+esc(ui.testMsg||'')+'</span></div>'+
+    (compact?'':'<details style="margin-top:10px"><summary>Customize models &amp; provider</summary>'+
+    '<label for="s-provider">Provider</label><select id="s-provider" data-cfg="provider">'+opt(PROVIDERS,cfg.provider)+'</select>'+
+    (gem?'<label for="s-model">Daily chat model</label><select id="s-model" data-cfg="model">'+gemOpts(cfg.model,false)+'</select>'+
+      '<label for="s-work">Background extraction model</label><select id="s-work" data-cfg="workModel">'+gemOpts(cfg.workModel||'',true)+'</select>'+
+      '<label for="s-deep">Deep model (Untangle, Weekly &amp; 30-day review)</label><select id="s-deep" data-cfg="deepModel">'+gemOpts(cfg.deepModel||'',true)+'</select>'+
+      '<label class="chkrow"><input type="checkbox" id="s-ground" data-cfg-bool="grounding"'+(cfg.grounding?' checked':'')+'><span>Search grounding for verified recommendation links</span></label>'+baseField
+      :'<label for="s-deep">Deep model (optional)</label><input type="text" id="s-deep" data-cfg="deepModel" value="'+esc(cfg.deepModel||'')+'" list="models" placeholder="Leave blank to use daily model" autocomplete="off" autocapitalize="off">')+
+    (usage?'<p class="hint">'+esc(usage)+'</p>':'')+
+    '</details>')+
+    '<p class="hint" style="margin-top:10px">Your API key stays only in this browser. It is never synced or exported.</p></div>';
+}
 
 function viewSettings(){const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(typeof l==='string'?l:l.label)+'</option>').join('');
   const tierName={quick:'fast tier',default:'balanced tier',complex:'deep tier'};
@@ -1199,33 +1353,6 @@ function viewSettings(){const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option
     '<h2>Replies</h2><label for="s-depth">Which Claude answers your entries?</label><select id="s-depth" data-cfg="depth">'+opt({quick:'Fast — instant, lighter (Haiku class)',default:'Balanced — recommended (Sonnet class)',complex:'Deep — slower, most thoughtful (Opus class)'},cfg.depth)+'</select>'+
     '<p class="hint">The 30-day review always uses the deep tier. Replies use your own Claude usage.'+(ui.lastTier?' Last reply came from the '+(tierName[ui.lastTier]||esc(ui.lastTier))+'.':'')+'</p>'+
     '<p class="hint">What you write is sent to Claude to get a reply and saved under your Claude account, where other people who open this page cannot read it.</p>'+dataSec;
-  const gem=cfg.provider==='gemini';
-  const modelList=ui.models.length?ui.models:(gem?GEMINI_PRESETS:[]);
-  const gemLabels={'gemini-2.5-flash':'Gemini 2.5 Flash — Recommended','gemini-2.5-pro':'Gemini 2.5 Pro — Deeper thinking','gemini-2.5-flash-lite':'Gemini 2.5 Flash Lite — Fastest, lowest cost','gemini-2.0-flash':'Gemini 2.0 Flash'};
-  const gemOpts=()=>{const seen=new Set();const all=[...(cfg.model?[cfg.model]:[]),...modelList,...GEMINI_PRESETS];return all.filter(m=>{if(!m||seen.has(m))return false;seen.add(m);return true}).map(m=>'<option value="'+esc(m)+'"'+(m===cfg.model?' selected':'')+'>'+esc(gemLabels[m]||m)+'</option>').join('')};
-  const deepOpts=()=>{const seen=new Set();const all=['',...(cfg.deepModel?[cfg.deepModel]:[]),'gemini-2.5-pro',...modelList];return all.filter(m=>{if(seen.has(m))return false;seen.add(m);return true}).map(m=>'<option value="'+esc(m)+'"'+(m===(cfg.deepModel||'')?' selected':'')+'>'+esc(m?(gemLabels[m]||m):'Same as daily model')+'</option>').join('')};
-  const usage=usageLabel();
-  const ready=llmReady();
-  const baseField='<label for="s-base">Base URL</label><input type="url" id="s-base" data-cfg="baseUrl" value="'+esc(cfg.baseUrl)+'" placeholder="https://…/v1" autocomplete="off" autocapitalize="off">';
-  const llmCard='<div class="card" id="llm-setup">'+
-    '<span class="pill '+(ready?'ok':'need')+'">'+(ready?'● Ready · '+esc(cfg.model):'● Paste your '+(gem?'Gemini ':'')+'API key to start')+'</span>'+
-    '<label for="s-key" style="margin-top:6px">'+(gem?'1. Gemini API key':'API key')+'</label>'+
-    '<div class="keyrow"><input type="'+(ui.showKey?'text':'password')+'" id="s-key" data-cfg="apiKey" value="'+esc(cfg.apiKey)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="'+(cfg.provider==='ollama'?'Not needed for Ollama':gem?'Paste key starting with AIza…':'Paste your API key')+'"><button type="button" class="btn small" data-act="togglekey">'+(ui.showKey?'Hide':'Show')+'</button></div>'+
-    (gem?'<a class="aistudio" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free Gemini API key at Google AI Studio ↗</a>':'')+
-    '<label for="s-model">'+(gem?'2. Model':'Model')+'</label>'+
-    (gem?'<select id="s-model" data-cfg="model">'+gemOpts()+'</select>'
-      :'<input type="text" id="s-model" data-cfg="model" value="'+esc(cfg.model)+'" list="models" placeholder="Type a model name or load the list" autocomplete="off" autocapitalize="off"><datalist id="models">'+modelList.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>')+
-    '<label for="s-provider">'+(gem?'3. Provider':'Provider')+'</label><select id="s-provider" data-cfg="provider">'+opt(PROVIDERS,cfg.provider)+'</select>'+
-    (gem?'':baseField)+
-    '<div class="row" style="margin-top:14px"><button class="btn primary small" data-act="test">Test connection</button><button class="btn small" data-act="models">Load models</button><span class="hint" id="testmsg" style="margin:0">'+esc(ui.testMsg||'')+'</span></div>'+
-    '<details style="margin-top:10px"><summary>Advanced model options</summary>'+
-    '<label for="s-deep">Deep model (30-day reviews &amp; Untangle)</label>'+
-    (gem?'<select id="s-deep" data-cfg="deepModel">'+deepOpts()+'</select>'
-      :'<input type="text" id="s-deep" data-cfg="deepModel" value="'+esc(cfg.deepModel||'')+'" list="models" placeholder="Leave blank to use daily model" autocomplete="off" autocapitalize="off">')+
-    (gem?'<label class="chkrow"><input type="checkbox" id="s-ground" data-cfg-bool="grounding"'+(cfg.grounding?' checked':'')+'><span>Search grounding for verified links &amp; recommendations</span></label>'+baseField:'')+
-    (usage?'<p class="hint">'+esc(usage)+'</p>':'')+
-    '</details>'+
-    '<p class="hint" style="margin-top:10px">Your API key stays only in this browser. It is never synced or exported.</p></div>';
   const acctSec=fb.enabled?'<h2>Private account</h2><div class="card"><div id="cloudmsg" style="font-size:14px">'+esc(fbLabel())+'</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="hide">Hide screen</button><button class="btn small danger" data-act="signout">Sign out</button></div></div>':'';
   const supaSec=fb.enabled?'':'<h2>Sync (optional, Supabase free tier)</h2><label for="s-su">Project URL</label><input type="url" id="s-su" data-cfg="supaUrl" value="'+esc(cfg.supaUrl)+'" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off">'+
   '<label for="s-sk">Anon / publishable key</label><input type="password" id="s-sk" data-cfg="supaKey" value="'+esc(cfg.supaKey)+'" autocomplete="off">'+
@@ -1233,7 +1360,7 @@ function viewSettings(){const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option
   '<div class="row" style="margin-top:10px"><button class="btn small" data-act="sync">Sync now</button><span class="hint" id="syncmsg" style="margin:0">'+esc(ui.syncMsg)+'</span></div>'+
   '<details><summary>One-time Supabase setup</summary><p class="hint">Create a free project, open SQL Editor, run this once, then paste the project URL and anon key above.</p><pre id="sql">create table if not exists inkling (\n  vault text primary key,\n  data jsonb not null,\n  updated_at timestamptz default now()\n);\nalter table inkling enable row level security;\ncreate policy "inkling anon access" on inkling\n  for all to anon using (true) with check (true);</pre><button class="btn small" data-act="copysql">Copy SQL</button><p class="hint">Anyone who has both your project URL and anon key can read this table. Keep them to yourself and use the project only for Inkling.</p></details>';
   return '<h1>Settings</h1><p class="sub">'+(fb.enabled?'Locked to your Google account. Your API key stays only on this device.':'Everything stays on this device unless you turn on sync.')+'</p>'+
-  '<h2 style="margin-top:14px">AI Setup</h2>'+llmCard+acctSec+you+supaSec+dataSec}
+  '<h2 style="margin-top:14px">AI Setup</h2>'+llmCardHtml(false)+acctSec+you+supaSec+dataSec}
 
 /* ---------- export / import ---------- */
 async function exportData(fmt){const stamp=ymd();const now=new Date();const clock=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';const day=t=>t?ymd(t):'';
@@ -1266,6 +1393,7 @@ async function importFile(file){try{const j=JSON.parse(await file.text());if(!j|
     data=merge(normalize(j),data);save();render();toast('Imported and merged.')}catch(e){toast('Could not import: '+(e.message||'invalid file'))}}
 
 /* ---------- events ---------- */
+let keyCheckT=null;
 const actions={
   async signin(){if(!fb.bridge)return;fb.authError='';render();
     try{await fb.bridge.signIn()}catch(e){const code=e&&e.code||'';
@@ -1274,11 +1402,18 @@ const actions={
   async signout(){if(!fb.bridge)return;await fb.bridge.signOut();toast('Signed out.')},
   hide(){$('#curtain').classList.add('on')},
   unhide(){$('#curtain').classList.remove('on')},
-  tab(el){ui.tab=el.dataset.tab;ui.error='';render();$('#main').scrollTop=0},
+  quicksetup(){openSheet('<h4>Connect Gemini</h4><p class="hint" style="margin-bottom:10px">Paste your API key once to unlock replies, smart task detection, and voice notes.</p>'+llmCardHtml(true))},
+  combo(el){const c=GEMINI_COMBOS[el.dataset.k];if(!c)return;cfg.provider='gemini';cfg.baseUrl=PROVIDERS.gemini.base;cfg.model=c.model;cfg.workModel=c.workModel;cfg.deepModel=c.deepModel;saveCfg();
+    if($('#sheet.on'))openSheet('<h4>Connect Gemini</h4><p class="hint" style="margin-bottom:10px">Paste your API key once to unlock replies, smart task detection, and voice notes.</p>'+llmCardHtml(true));
+    else render();
+    toast(c.label+' selected.')},
+  switchfree(){const c=GEMINI_COMBOS.free;cfg.model=c.model;cfg.workModel=c.workModel;cfg.deepModel=c.deepModel;saveCfg();ui.error='';ui.errorFreeHint=false;render();toast('Switched to Gemini 4 Hydrogen (Free tier).')},
+  tab(el){stopSpeak();ui.tab=el.dataset.tab;ui.error='';ui.errorFreeHint=false;render();$('#main').scrollTop=0},
+  memtab(el){ui.memTab=el.dataset.mt;render()},
   new(el){voice.on&&voice.stop();startSession(el.dataset.kind)},
   newtpl(el){voice.on&&voice.stop();startSession('custom',el.dataset.id)},
   addtpl(){openSheet('<form data-form="savetpl"><h4>New guided entry</h4><p class="hint">Create a reusable check-in template.</p><label>Name</label><input type="text" name="name" placeholder="e.g. Therapy prep, Dream log" autofocus required><label>Opening prompt</label><textarea name="open" rows="2" placeholder="What question should open this entry?" required></textarea><label>How should Inkling respond? (optional)</label><textarea name="how" rows="2" placeholder="e.g. Help me spot recurring themes without rushing to fix them."></textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save guide</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
-  open(el){ui.sid=el.dataset.id;ui.tab='journal';ui.error='';render();scrollEnd()},
+  open(el){stopSpeak();ui.sid=el.dataset.id;ui.tab='journal';ui.error='';ui.errorFreeHint=false;render();scrollEnd()},
   back(){voice.on&&voice.stop();leaveSession()},
   photo(){$('#photo-in').click()},
   send(){const t=$('#input');const v=t?t.value.trim():'';if(!v)return;if(ui.busy){toast('Still finishing the last reply.');return}voice.on&&voice.stop();t.value='';
@@ -1286,10 +1421,25 @@ const actions={
     send(v)},
   stop(){if(ui.ctl)ui.ctl.abort()},
   mic(){voice.toggle()},
+  reccancel(){voice.cancel()},
+  rectranscribe(){voice.finish(false)},
+  recsend(){voice.finish(true)},
+  speak(el){const s=cur();if(!s)return;const i=+el.dataset.i;const m=s.messages[i];if(m&&m.role==='assistant')speakReply(i,splitReply(m.content).text)},
   deeper(){send('',{label:'Went deeper',text:'Go deeper. Ask me one question that gets at what is underneath what I have written so far. Do not repeat a question you already asked.'})},
   advise(){const s=cur();if(!s||!canAdvise(s)){toast('Write a bit more first.');return}send('',{label:'Asked what to do',text:'Tell me what you think I should do. Be specific: give me a clear recommendation, the first concrete step, and one thing to stop doing if relevant.'})},
-  async done(){const s=cur();if(!s)return;voice.on&&voice.stop();if(needsAnalysis(s))await analyze(s,false);if(ui.sid!==s.id)return;if(needsAnalysis(s))return;if(s.analyzedAt)ui.recap=s.id;ui.sid=null;ui.error='';ui.tab='journal';save();render();$('#main').scrollTop=0;toast('Saved')},
-  retry(){const s=cur();if(!s)return;ui.error='';const last=s.messages[s.messages.length-1];if(last&&last.role==='user')reply(s);else{render();actions.done()}},
+  done(){const s=cur();if(!s)return;stopSpeak();voice.on&&voice.stop();
+    const shouldAnalyze=needsAnalysis(s);
+    ui.recap=s.id;ui.sid=null;ui.error='';ui.errorFreeHint=false;ui.tab='journal';save();render();$('#main').scrollTop=0;
+    if(shouldAnalyze)analyze(s,true,true);
+    else toast('Saved')},
+  sessionmenu(){const s=cur();if(!s)return;
+    openSheet('<h4>Entry options</h4>'+
+      '<button class="optbtn" data-act="editdate"><span>Change entry date</span><span class="hint" style="margin:0">'+esc(fmtDay(s.date))+'</span></button>'+
+      (s.kind!=='ask'&&llmReady()&&userCount(s)>0?'<button class="optbtn" data-act="reanalyze"><span>Re-run recap &amp; task scan</span></button>':'')+
+      '<button class="optbtn danger" data-act="delsession"><span>Delete this entry</span></button>'+
+      '<div class="row" style="margin-top:12px"><button class="btn" data-act="close">Close</button></div>')},
+  reanalyze(){const s=cur();if(!s)return;closeSheet();analyze(s,false,false,true)},
+  retry(){const s=cur();if(!s)return;ui.error='';ui.errorFreeHint=false;const last=s.messages[s.messages.length-1];if(last&&last.role==='user')reply(s);else{render();actions.done()}},
   editdate(){const s=cur();if(!s)return;openSheet('<form data-form="savedate"><h4>Entry date</h4><label for="ed-date">Date</label><input type="date" id="ed-date" name="date" value="'+esc(s.date)+'" autofocus><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
   editmsg(el){const s=cur();if(!s)return;const i=+el.dataset.i;const m=s.messages[i];if(!m||m.role!=='user')return;
     openSheet('<form data-form="savemsg" data-i="'+i+'"><h4>Edit message</h4><textarea name="text" rows="5" autofocus>'+esc(m.content)+'</textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="delmsg" data-i="'+i+'">Delete</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
@@ -1337,17 +1487,20 @@ const actions={
     const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Inkling//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+t.id+'@inkling','DTSTAMP:'+stamp,'DTSTART:'+loc(d),'DTEND:'+loc(e),'SUMMARY:'+tx(t.text),...(rr?[rr]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(t.text),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
     closeSheet();render();deliver('inkling-reminder.ics',ics,'text/calendar')},
   delsession(){openSheet('<h4>Delete this entry?</h4><p class="hint">Tasks and memories it created are kept.</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="delsessionyes">Delete</button><button class="btn" data-act="close">Cancel</button></div>')},
-  delsessionyes(){const s=cur();if(ui.ctl)ui.ctl.abort();if(s){s.deleted=true;s.messages=[];s.summary='';s.title='';touch(s);save()}ui.sid=null;closeSheet();render()},
+  delsessionyes(){stopSpeak();const s=cur();if(ui.ctl)ui.ctl.abort();if(s){s.deleted=true;s.messages=[];s.summary='';s.title='';touch(s);save()}ui.sid=null;closeSheet();render()},
   close(){closeSheet()},
   toggle(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;if(t.done){t.done=false;t.doneAt=0;touch(t)}else{completeTask(t);toast('Done.')}save();render()},
   focus(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
     if(!t.focus&&live(data.tasks).filter(x=>!x.done&&x.focus).length>=3){toast('Keep at most 3 focus tasks at once.');return}
     t.focus=!t.focus;touch(t);save();render();toast(t.focus?'Pinned to Focus.':'Unpinned.')},
   shrink(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(t)shrinkTask(t)},
+  untangletask(el){const t=data.tasks.find(x=>x.id===el.dataset.id);closeSheet();if(!t)return;
+    const s=newSession('untangle');ui.sid=s.id;ui.tab='journal';render();
+    send('I keep putting off: '+t.text+'. Help me figure out what is blocking me and the smallest way to move forward.')},
   showdone(){ui.showDone=!ui.showDone;render()},
   defer(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;t.due=addDays(ymd(),1);t.deferCount=(t.deferCount||0)+1;touch(t);save();render();toast('Moved to tomorrow.')},
   setdue(el){const f=el.closest('form');if(f){f.due.value=el.dataset.d;if(!el.dataset.d)f.time.value=''}},
-  edittask(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;openSheet('<form data-form="savetask" data-id="'+t.id+'"><label>Task</label><textarea name="text" rows="3" autofocus>'+esc(t.text)+'</textarea><label>When</label><div class="chips" style="margin-bottom:8px">'+[['Today',ymd()],['Tomorrow',addDays(ymd(),1)],['Next week',addDays(ymd(),7)],['No date','']].map(o=>'<button type="button" class="btn small" data-act="setdue" data-d="'+o[1]+'">'+o[0]+'</button>').join('')+'</div><div class="addrow"><input type="date" name="due" value="'+esc(t.due||'')+'" aria-label="Due date"><input type="time" name="time" value="'+esc(t.time||'')+'" aria-label="Time"></div><label>Repeat</label><select name="repeat">'+Object.entries(REPEAT).map(([k,l])=>'<option value="'+k+'"'+(k===(t.repeat||'')?' selected':'')+'>'+l+'</option>').join('')+'</select><div class="row" style="margin-top:14px"><button type="button" class="btn small" data-act="ics">Remind me (add to calendar)</button></div><p class="hint">A web page cannot ring your phone, so the reminder is handed to your calendar, which can.</p><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="deltask" data-id="'+t.id+'">Delete</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  edittask(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;openSheet('<form data-form="savetask" data-id="'+t.id+'"><label>Task</label><textarea name="text" rows="3" autofocus>'+esc(t.text)+'</textarea><label>When</label><div class="chips" style="margin-bottom:8px">'+[['Today',ymd()],['Tomorrow',addDays(ymd(),1)],['Next week',addDays(ymd(),7)],['No date','']].map(o=>'<button type="button" class="btn small" data-act="setdue" data-d="'+o[1]+'">'+o[0]+'</button>').join('')+'</div><div class="addrow"><input type="date" name="due" value="'+esc(t.due||'')+'" aria-label="Due date"><input type="time" name="time" value="'+esc(t.time||'')+'" aria-label="Time"></div><label>Repeat</label><select name="repeat">'+Object.entries(REPEAT).map(([k,l])=>'<option value="'+k+'"'+(k===(t.repeat||'')?' selected':'')+'>'+l+'</option>').join('')+'</select><div class="row" style="margin-top:14px"><button type="button" class="btn small" data-act="ics">Add to calendar</button>'+(!t.done&&llmReady()?'<button type="button" class="btn small" data-act="shrink" data-id="'+t.id+'">Help me start</button>':'')+'</div><p class="hint">A web page cannot ring your phone, so reminders are handed to your calendar.</p><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="deltask" data-id="'+t.id+'">Delete</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
   deltask(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(t){t.deleted=true;touch(t);save()}closeSheet();render()},
   editmem(el){const m=data.memories.find(x=>x.id===el.dataset.id);if(!m)return;openSheet('<form data-form="savemem" data-id="'+m.id+'"><label>Memory</label><textarea name="text" rows="4" autofocus>'+esc(m.text)+'</textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="delmem" data-id="'+m.id+'">Forget</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
   delmem(el){const m=data.memories.find(x=>x.id===el.dataset.id);if(m){m.deleted=true;m.text='';touch(m);save()}closeSheet();render()},
@@ -1358,24 +1511,24 @@ const actions={
         let base=(cfg.baseUrl||PROVIDERS.gemini.base).trim().replace(/\/+$/,'').replace(/\/openai$/,'');
         const r=await fetch(base+'/models?pageSize=100',{headers:{'x-goog-api-key':cfg.apiKey}});
         if(!r.ok)throw new Error(r.status);const j=await r.json();
-        const raw=(j.models||[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/^gemini/i.test(n)&&!/embedding|imagen|veo|aqa|tts|audio-only/i.test(n));
-        const rank=n=>/2\.5-flash(?!-lite)/i.test(n)?0:/2\.5-pro/i.test(n)?1:/2\.5-flash-lite/i.test(n)?2:/gemini-3/i.test(n)?0:/2\.0-flash/i.test(n)?3:9;
+        const raw=(j.models||[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/^gemini/i.test(n)&&!/embedding|imagen|veo|aqa|tts|audio|live|banana|image|robotics|decision|lyria|genie|computer-use|transcribe|argon/i.test(n));
+        const rank=n=>/4-hydrogen/i.test(n)?0:/helium/i.test(n)?1:/4-neon/i.test(n)?2:/4-carbon/i.test(n)?3:/3\.8-flash/i.test(n)?4:/3\.5-flash-lite/i.test(n)?5:/gemini-3/i.test(n)?6:9;
         ui.models=[...new Set(raw)].sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a));
       }else{
         let base=cfg.baseUrl.trim().replace(/\/+$/,'');const h={};if(cfg.provider==='anthropic'){base=base.replace(/\/v1$/,'')+'/v1';h['x-api-key']=cfg.apiKey;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}else if(cfg.apiKey)h.Authorization='Bearer '+cfg.apiKey;
         const r=await fetch(base+'/models',{headers:h});if(!r.ok)throw new Error(r.status);const j=await r.json();ui.models=(j.data||j.models||[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
       }
-      if(cfg.provider==='gemini'){ui.testMsg=ui.models.length?ui.models.length+' models loaded. Pick one above.':'No models listed.';render()}
+      if(cfg.provider==='gemini'){ui.testMsg=ui.models.length?ui.models.length+' Gemini models loaded.':'No models listed.';if(!$('#sheet.on'))render();else say(ui.testMsg)}
       else{const dl=$('#models');if(dl)dl.innerHTML=ui.models.map(m=>'<option value="'+esc(m)+'">').join('');say(ui.models.length?ui.models.length+' models. Tap the Model field to choose.':'No models listed. Type the name.')}}catch(e){say('Could not load the list ('+e.message+'). Type the model name instead.')}},
-  togglekey(){ui.showKey=!ui.showKey;render();const k=$('#s-key');if(k)k.focus()},
-  async test(){const say=t=>{ui.testMsg=t;const o=$('#testmsg');if(o)o.textContent=t};say('Testing…');try{const r=await llm([{role:'user',content:'Reply with the single word: ready'}]);say('Connected! Model said: '+r.slice(0,40));catchUp();render()}catch(e){say(e.message)}},
+  togglekey(){ui.showKey=!ui.showKey;if($('#sheet.on'))actions.quicksetup();else render();const k=$('#s-key');if(k)k.focus()},
+  async test(){const say=t=>{ui.testMsg=t;const o=$('#testmsg');if(o)o.textContent=t};say('Testing…');try{const r=await llm([{role:'user',content:'Reply with the single word: ready'}],{tier:'reply'});say('Connected! Model said: '+r.slice(0,40));catchUp();if(!$('#sheet.on'))render();else{const p=$('#llm-setup .pill');if(p){p.className='pill ok';p.textContent='● Ready · '+cfg.model}}}catch(e){say(e.message)}},
   sync(){sync(false)},
   copysql(){copyText($('#sql').textContent)},
   copybox(){copyText($('#copybox').value)},
   export(el){exportData(el.dataset.fmt)},
   import(){$('#file').click()},
   wipe(){openSheet('<h4>Erase everything?</h4><p class="hint">Entries, tasks, memories and reviews are removed '+(CLAUDE?'from this device and from your Claude account storage for this page':fb.enabled?'from this device and from your private cloud journal':'from this browser. Synced data in Supabase is not touched')+'. Export first if you want a copy.</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="wipeyes">Erase</button><button class="btn" data-act="close">Cancel</button></div>')},
-  async wipeyes(){const old=data;data=blank();ui.sid=null;ui.recap=null;cfg.vault='';cfg.lastBackup=0;saveCfg();clearTimeout(syncT);await flush();try{localStorage.removeItem('inkling.data');localStorage.removeItem('inkling.tail')}catch(e){}draft.set('');closeSheet();render();if(CLAUDE)await cloud.wipe(old);if(fb.enabled&&fb.user)await fbWipe(old);toast('Erased.')}
+  async wipeyes(){stopSpeak();const old=data;data=blank();ui.sid=null;ui.recap=null;cfg.vault='';cfg.lastBackup=0;saveCfg();clearTimeout(syncT);await flush();try{localStorage.removeItem('inkling.data');localStorage.removeItem('inkling.tail')}catch(e){}draft.set('');closeSheet();render();if(CLAUDE)await cloud.wipe(old);if(fb.enabled&&fb.user)await fbWipe(old);toast('Erased.')}
 };
 function copyText(t){const ok=()=>toast('Copied');const no=()=>toast('Select the text and copy it manually.');try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}}
 const forms={
@@ -1397,16 +1550,18 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='input'){autosize(t);draft.set(t.value)}
   else if(t.id==='q'){ui.q=t.value;$('#entries').innerHTML=timelineHtml(data.sessions.filter(visible).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)))}
   else if(t.dataset.cfg&&t.tagName!=='SELECT'){cfg[t.dataset.cfg]=t.value.trim();saveCfg();
-    if(t.id==='s-key'){const p=$('#llm-setup .pill');if(p){const ok=llmReady();p.className='pill '+(ok?'ok':'need');p.textContent=ok?'● Ready · '+cfg.model:'● Paste your '+(cfg.provider==='gemini'?'Gemini ':'')+'API key to start'}}}});
+    if(t.id==='s-key'){const p=$('#llm-setup .pill');if(p){const ok=llmReady();p.className='pill '+(ok?'ok':'need');p.textContent=ok?'● Ready · '+cfg.model:'● Paste your '+(cfg.provider==='gemini'?'Gemini ':'')+'API key to start'}
+      clearTimeout(keyCheckT);if(cfg.provider==='gemini'&&/^AIza[0-9A-Za-z_-]{20,}$/.test(cfg.apiKey)){keyCheckT=setTimeout(()=>actions.models(),500)}}}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='file'&&t.files[0]){importFile(t.files[0]);t.value=''}
   else if(t.id==='photo-in'&&t.files[0]){handlePhoto(t.files[0]);t.value=''}
   else if(t.dataset.cfgBool){cfg[t.dataset.cfgBool]=!!t.checked;saveCfg()}
-  else if(t.dataset.cfg&&t.tagName==='SELECT'){cfg[t.dataset.cfg]=t.value;if(t.dataset.cfg==='provider'){cfg.baseUrl=PROVIDERS[t.value].base;cfg.model=t.value==='gemini'?'gemini-2.5-flash':'';cfg.deepModel='';ui.models=[]}saveCfg();applyTheme();render()}});
+  else if(t.dataset.cfg&&t.tagName==='SELECT'){cfg[t.dataset.cfg]=t.value;if(t.dataset.cfg==='provider'){cfg.baseUrl=PROVIDERS[t.value].base;cfg.model=t.value==='gemini'?'gemini-4-hydrogen':'';cfg.workModel=t.value==='gemini'?'gemini-3.5-flash-lite':'';cfg.deepModel='';ui.models=[]}saveCfg();applyTheme();render()}});
+document.addEventListener('focusout',()=>{if(ui.deferRender)setTimeout(()=>{if(ui.deferRender&&!isEditingOtherInput()){ui.deferRender=false;render()}},80)});
 document.addEventListener('keydown',e=>{if(e.target.id==='input'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();actions.send()}if(e.key==='Escape')closeSheet()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){tail();if(CLAUDE)cloud.push()}else if(CLAUDE&&cloud.ready&&!ui.busy&&Date.now()-(cloud.at||0)>60000)cloud.pull()});
 window.addEventListener('pagehide',tail);
-if(window.visualViewport){const vv=window.visualViewport;const syncVV=()=>{const app=$('#app');if(!app)return;app.style.height=vv.height+'px';app.style.top=vv.offsetTop+'px';if(window.scrollY!==0)window.scrollTo(0,0)};vv.addEventListener('resize',syncVV);vv.addEventListener('scroll',syncVV)}
+if(window.visualViewport){const vv=window.visualViewport;const syncVV=()=>{const app=$('#app');if(!app)return;app.style.bottom='auto';app.style.height=vv.height+'px';app.style.top=vv.offsetTop+'px';if(window.scrollY!==0)window.scrollTo(0,0);if(vv.height<window.innerHeight-100&&document.activeElement&&document.activeElement.id==='input'){const box=document.activeElement.closest('.today');if(box)setTimeout(()=>box.scrollIntoView({block:'nearest'}),50)}};vv.addEventListener('resize',syncVV);vv.addEventListener('scroll',syncVV)}
 
 /* ---------- boot ---------- */
 (async function(){loadCfg();applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}

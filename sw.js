@@ -1,4 +1,4 @@
-const CACHE = 'inkling-shell-v3';
+const CACHE = 'inkling-shell-v4';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
