@@ -44,6 +44,7 @@ h4{font-size:15px;margin:14px 0 4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips .btn{white-space:nowrap;flex:0 0 auto}
 input[type=text],input[type=password],input[type=url],input[type=date],input[type=time],input[type=search],textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23746c60' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .entry{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border:0;background:none;width:100%;text-align:left;position:relative}
@@ -191,17 +192,17 @@ h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f
 #curtain{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #curtain.on{display:flex}
 
-/* ---------- app shell: fills its frame, thumb-sized controls, native-feeling motion ---------- */
-html,body{overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;touch-action:manipulation}
-#app{height:100%;position:relative;background:var(--bg)}
+/* ---------- app shell: locked mobile viewport, fixed bottom nav, smooth inner scroll ---------- */
+html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
 @media (min-width:700px){body{background:var(--soft)}#app{box-shadow:0 0 0 1px var(--line),0 24px 60px -30px rgba(0,0,0,.35)}}
 button,nav,.chips,.tools,.dayh,h1,h2,.rowlbl{-webkit-user-select:none;user-select:none}
-main{padding:14px 18px 28px;scrollbar-width:none;overscroll-behavior:contain}main::-webkit-scrollbar{display:none}
+main{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;padding:14px 18px 28px;scrollbar-width:none;overscroll-behavior-y:contain;touch-action:pan-y}main::-webkit-scrollbar{display:none}
 main.enter{animation:enter .22s ease-out}
 @keyframes enter{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
 h1{font-size:30px;line-height:1.15;margin:8px 0 2px;text-wrap:balance}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-nav{background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:6px 6px calc(max(14px,env(safe-area-inset-bottom)) + var(--lift,0px));flex:0 0 auto}
+nav{background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:6px 6px calc(max(14px,env(safe-area-inset-bottom)) + var(--lift,0px));flex:0 0 auto;position:relative;z-index:5;touch-action:none}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 0;font-size:11px;letter-spacing:.01em;min-height:50px}
 nav button .ic{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .15s,transform .1s}
 nav button svg{width:23px;height:23px}
@@ -209,6 +210,11 @@ nav button.on{color:var(--accent);font-weight:600}
 nav button.on .ic{background:var(--soft);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 nav button.on::before{display:none}
 nav button:active .ic{transform:scale(.9)}
+.keyrow{display:flex;gap:8px;align-items:center}.keyrow input{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);margin-bottom:6px}
+.pill.ok{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.pill.need{background:var(--sun);color:var(--sun-ink)}
+.aistudio{color:var(--accent);font-size:13px;text-decoration:underline;display:inline-block;margin-top:6px}
 .btn{transition:transform .08s,background .15s}.btn:active{transform:scale(.97)}
 .entry[data-act]:active,.task .body:active{opacity:.55}
 .card{border-radius:18px;box-shadow:0 8px 20px -18px rgba(90,70,30,.45)}
@@ -1193,25 +1199,41 @@ function viewSettings(){const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option
     '<h2>Replies</h2><label for="s-depth">Which Claude answers your entries?</label><select id="s-depth" data-cfg="depth">'+opt({quick:'Fast — instant, lighter (Haiku class)',default:'Balanced — recommended (Sonnet class)',complex:'Deep — slower, most thoughtful (Opus class)'},cfg.depth)+'</select>'+
     '<p class="hint">The 30-day review always uses the deep tier. Replies use your own Claude usage.'+(ui.lastTier?' Last reply came from the '+(tierName[ui.lastTier]||esc(ui.lastTier))+'.':'')+'</p>'+
     '<p class="hint">What you write is sent to Claude to get a reply and saved under your Claude account, where other people who open this page cannot read it.</p>'+dataSec;
-  const modelList=ui.models.length?ui.models:(cfg.provider==='gemini'?GEMINI_PRESETS:[]);
+  const gem=cfg.provider==='gemini';
+  const modelList=ui.models.length?ui.models:(gem?GEMINI_PRESETS:[]);
+  const gemLabels={'gemini-2.5-flash':'Gemini 2.5 Flash — Recommended','gemini-2.5-pro':'Gemini 2.5 Pro — Deeper thinking','gemini-2.5-flash-lite':'Gemini 2.5 Flash Lite — Fastest, lowest cost','gemini-2.0-flash':'Gemini 2.0 Flash'};
+  const gemOpts=()=>{const seen=new Set();const all=[...(cfg.model?[cfg.model]:[]),...modelList,...GEMINI_PRESETS];return all.filter(m=>{if(!m||seen.has(m))return false;seen.add(m);return true}).map(m=>'<option value="'+esc(m)+'"'+(m===cfg.model?' selected':'')+'>'+esc(gemLabels[m]||m)+'</option>').join('')};
+  const deepOpts=()=>{const seen=new Set();const all=['',...(cfg.deepModel?[cfg.deepModel]:[]),'gemini-2.5-pro',...modelList];return all.filter(m=>{if(seen.has(m))return false;seen.add(m);return true}).map(m=>'<option value="'+esc(m)+'"'+(m===(cfg.deepModel||'')?' selected':'')+'>'+esc(m?(gemLabels[m]||m):'Same as daily model')+'</option>').join('')};
   const usage=usageLabel();
+  const ready=llmReady();
+  const baseField='<label for="s-base">Base URL</label><input type="url" id="s-base" data-cfg="baseUrl" value="'+esc(cfg.baseUrl)+'" placeholder="https://…/v1" autocomplete="off" autocapitalize="off">';
+  const llmCard='<div class="card" id="llm-setup">'+
+    '<span class="pill '+(ready?'ok':'need')+'">'+(ready?'● Ready · '+esc(cfg.model):'● Paste your '+(gem?'Gemini ':'')+'API key to start')+'</span>'+
+    '<label for="s-key" style="margin-top:6px">'+(gem?'1. Gemini API key':'API key')+'</label>'+
+    '<div class="keyrow"><input type="'+(ui.showKey?'text':'password')+'" id="s-key" data-cfg="apiKey" value="'+esc(cfg.apiKey)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="'+(cfg.provider==='ollama'?'Not needed for Ollama':gem?'Paste key starting with AIza…':'Paste your API key')+'"><button type="button" class="btn small" data-act="togglekey">'+(ui.showKey?'Hide':'Show')+'</button></div>'+
+    (gem?'<a class="aistudio" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free Gemini API key at Google AI Studio ↗</a>':'')+
+    '<label for="s-model">'+(gem?'2. Model':'Model')+'</label>'+
+    (gem?'<select id="s-model" data-cfg="model">'+gemOpts()+'</select>'
+      :'<input type="text" id="s-model" data-cfg="model" value="'+esc(cfg.model)+'" list="models" placeholder="Type a model name or load the list" autocomplete="off" autocapitalize="off"><datalist id="models">'+modelList.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>')+
+    '<label for="s-provider">'+(gem?'3. Provider':'Provider')+'</label><select id="s-provider" data-cfg="provider">'+opt(PROVIDERS,cfg.provider)+'</select>'+
+    (gem?'':baseField)+
+    '<div class="row" style="margin-top:14px"><button class="btn primary small" data-act="test">Test connection</button><button class="btn small" data-act="models">Load models</button><span class="hint" id="testmsg" style="margin:0">'+esc(ui.testMsg||'')+'</span></div>'+
+    '<details style="margin-top:10px"><summary>Advanced model options</summary>'+
+    '<label for="s-deep">Deep model (30-day reviews &amp; Untangle)</label>'+
+    (gem?'<select id="s-deep" data-cfg="deepModel">'+deepOpts()+'</select>'
+      :'<input type="text" id="s-deep" data-cfg="deepModel" value="'+esc(cfg.deepModel||'')+'" list="models" placeholder="Leave blank to use daily model" autocomplete="off" autocapitalize="off">')+
+    (gem?'<label class="chkrow"><input type="checkbox" id="s-ground" data-cfg-bool="grounding"'+(cfg.grounding?' checked':'')+'><span>Search grounding for verified links &amp; recommendations</span></label>'+baseField:'')+
+    (usage?'<p class="hint">'+esc(usage)+'</p>':'')+
+    '</details>'+
+    '<p class="hint" style="margin-top:10px">Your API key stays only in this browser. It is never synced or exported.</p></div>';
   const acctSec=fb.enabled?'<h2>Private account</h2><div class="card"><div id="cloudmsg" style="font-size:14px">'+esc(fbLabel())+'</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="hide">Hide screen</button><button class="btn small danger" data-act="signout">Sign out</button></div></div>':'';
   const supaSec=fb.enabled?'':'<h2>Sync (optional, Supabase free tier)</h2><label for="s-su">Project URL</label><input type="url" id="s-su" data-cfg="supaUrl" value="'+esc(cfg.supaUrl)+'" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off">'+
   '<label for="s-sk">Anon / publishable key</label><input type="password" id="s-sk" data-cfg="supaKey" value="'+esc(cfg.supaKey)+'" autocomplete="off">'+
   '<label for="s-sv">Vault name (same on every device)</label><input type="text" id="s-sv" data-cfg="vault" value="'+esc(cfg.vault)+'" placeholder="e.g. a long random phrase" autocomplete="off" autocapitalize="off">'+
   '<div class="row" style="margin-top:10px"><button class="btn small" data-act="sync">Sync now</button><span class="hint" id="syncmsg" style="margin:0">'+esc(ui.syncMsg)+'</span></div>'+
   '<details><summary>One-time Supabase setup</summary><p class="hint">Create a free project, open SQL Editor, run this once, then paste the project URL and anon key above.</p><pre id="sql">create table if not exists inkling (\n  vault text primary key,\n  data jsonb not null,\n  updated_at timestamptz default now()\n);\nalter table inkling enable row level security;\ncreate policy "inkling anon access" on inkling\n  for all to anon using (true) with check (true);</pre><button class="btn small" data-act="copysql">Copy SQL</button><p class="hint">Anyone who has both your project URL and anon key can read this table. Keep them to yourself and use the project only for Inkling.</p></details>';
-  return '<h1>Settings</h1><p class="sub">'+(fb.enabled?'Locked to your Google account. Your API key stays only on this device.':'Everything stays on this device unless you turn on sync.')+'</p>'+acctSec+you+
-  '<h2>LLM</h2><label for="s-provider">Provider</label><select id="s-provider" data-cfg="provider">'+opt(PROVIDERS,cfg.provider)+'</select>'+
-  '<label for="s-base">Base URL</label><input type="url" id="s-base" data-cfg="baseUrl" value="'+esc(cfg.baseUrl)+'" placeholder="https://…/v1" autocomplete="off" autocapitalize="off">'+
-  '<label for="s-key">API key</label><input type="password" id="s-key" data-cfg="apiKey" value="'+esc(cfg.apiKey)+'" autocomplete="off" placeholder="'+(cfg.provider==='ollama'?'Not needed for Ollama':cfg.provider==='gemini'?'Paste your Gemini API key (AIza…)':'Paste your key')+'">'+
-  '<label for="s-model">Daily model</label><input type="text" id="s-model" data-cfg="model" value="'+esc(cfg.model)+'" list="models" placeholder="Type a model name or load the list" autocomplete="off" autocapitalize="off"><datalist id="models">'+modelList.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
-  '<label for="s-deep">Deep model (optional — for 30-day reviews &amp; Untangle)</label><input type="text" id="s-deep" data-cfg="deepModel" value="'+esc(cfg.deepModel||'')+'" list="models" placeholder="'+(cfg.provider==='gemini'?'e.g. gemini-2.5-pro (blank = same as daily)':'Leave blank to use daily model')+'" autocomplete="off" autocapitalize="off">'+
-  (cfg.provider==='gemini'?'<label class="chkrow"><input type="checkbox" id="s-ground" data-cfg-bool="grounding"'+(cfg.grounding?' checked':'')+'><span>Search grounding for verified links &amp; recommendations</span></label>':'')+
-  '<div class="row" style="margin-top:10px"><button class="btn small" data-act="models">Load models</button><button class="btn small" data-act="test">Test connection</button><span class="hint" id="testmsg" style="margin:0">'+esc(ui.testMsg||'')+'</span></div>'+
-  (usage?'<p class="hint">'+esc(usage)+'</p>':'')+
-  '<p class="hint">Your key is stored only in this browser and sent only to the provider above. It is never included in exports or sync.</p>'+
-  supaSec+dataSec}
+  return '<h1>Settings</h1><p class="sub">'+(fb.enabled?'Locked to your Google account. Your API key stays only on this device.':'Everything stays on this device unless you turn on sync.')+'</p>'+
+  '<h2 style="margin-top:14px">AI Setup</h2>'+llmCard+acctSec+you+supaSec+dataSec}
 
 /* ---------- export / import ---------- */
 async function exportData(fmt){const stamp=ymd();const now=new Date();const clock=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';const day=t=>t?ymd(t):'';
@@ -1343,8 +1365,10 @@ const actions={
         let base=cfg.baseUrl.trim().replace(/\/+$/,'');const h={};if(cfg.provider==='anthropic'){base=base.replace(/\/v1$/,'')+'/v1';h['x-api-key']=cfg.apiKey;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}else if(cfg.apiKey)h.Authorization='Bearer '+cfg.apiKey;
         const r=await fetch(base+'/models',{headers:h});if(!r.ok)throw new Error(r.status);const j=await r.json();ui.models=(j.data||j.models||[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
       }
-      const dl=$('#models');if(dl)dl.innerHTML=ui.models.map(m=>'<option value="'+esc(m)+'">').join('');say(ui.models.length?ui.models.length+' models. Tap the Daily model field to choose.':'No models listed. Type the name.')}catch(e){say('Could not load the list ('+e.message+'). Type the model name instead.')}},
-  async test(){const say=t=>{ui.testMsg=t;const o=$('#testmsg');if(o)o.textContent=t};say('Testing…');try{const r=await llm([{role:'user',content:'Reply with the single word: ready'}]);say('Connected. Model said: '+r.slice(0,40));catchUp()}catch(e){say(e.message)}},
+      if(cfg.provider==='gemini'){ui.testMsg=ui.models.length?ui.models.length+' models loaded. Pick one above.':'No models listed.';render()}
+      else{const dl=$('#models');if(dl)dl.innerHTML=ui.models.map(m=>'<option value="'+esc(m)+'">').join('');say(ui.models.length?ui.models.length+' models. Tap the Model field to choose.':'No models listed. Type the name.')}}catch(e){say('Could not load the list ('+e.message+'). Type the model name instead.')}},
+  togglekey(){ui.showKey=!ui.showKey;render();const k=$('#s-key');if(k)k.focus()},
+  async test(){const say=t=>{ui.testMsg=t;const o=$('#testmsg');if(o)o.textContent=t};say('Testing…');try{const r=await llm([{role:'user',content:'Reply with the single word: ready'}]);say('Connected! Model said: '+r.slice(0,40));catchUp();render()}catch(e){say(e.message)}},
   sync(){sync(false)},
   copysql(){copyText($('#sql').textContent)},
   copybox(){copyText($('#copybox').value)},
@@ -1372,7 +1396,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='input'){autosize(t);draft.set(t.value)}
   else if(t.id==='q'){ui.q=t.value;$('#entries').innerHTML=timelineHtml(data.sessions.filter(visible).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)))}
-  else if(t.dataset.cfg&&t.tagName!=='SELECT'){cfg[t.dataset.cfg]=t.value.trim();saveCfg()}});
+  else if(t.dataset.cfg&&t.tagName!=='SELECT'){cfg[t.dataset.cfg]=t.value.trim();saveCfg();
+    if(t.id==='s-key'){const p=$('#llm-setup .pill');if(p){const ok=llmReady();p.className='pill '+(ok?'ok':'need');p.textContent=ok?'● Ready · '+cfg.model:'● Paste your '+(cfg.provider==='gemini'?'Gemini ':'')+'API key to start'}}}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='file'&&t.files[0]){importFile(t.files[0]);t.value=''}
   else if(t.id==='photo-in'&&t.files[0]){handlePhoto(t.files[0]);t.value=''}
@@ -1381,7 +1406,7 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('keydown',e=>{if(e.target.id==='input'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();actions.send()}if(e.key==='Escape')closeSheet()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){tail();if(CLAUDE)cloud.push()}else if(CLAUDE&&cloud.ready&&!ui.busy&&Date.now()-(cloud.at||0)>60000)cloud.pull()});
 window.addEventListener('pagehide',tail);
-if(window.visualViewport){const vv=window.visualViewport;vv.addEventListener('resize',()=>{const kb=vv.height<window.innerHeight-80;$('#app').style.height=kb?vv.height+'px':'';if(kb)window.scrollTo(0,0)})}
+if(window.visualViewport){const vv=window.visualViewport;const syncVV=()=>{const app=$('#app');if(!app)return;app.style.height=vv.height+'px';app.style.top=vv.offsetTop+'px';if(window.scrollY!==0)window.scrollTo(0,0)};vv.addEventListener('resize',syncVV);vv.addEventListener('scroll',syncVV)}
 
 /* ---------- boot ---------- */
 (async function(){loadCfg();applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
