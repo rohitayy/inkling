@@ -55,6 +55,7 @@ h4{font-size:15px;margin:14px 0 4px}
 .chips .btn{white-space:nowrap;flex:0 0 auto}
 input[type=text],input[type=password],input[type=url],input[type=date],input[type=time],input[type=search],textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
 select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23746c60' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+:root[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a39c8f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 .headbar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -79,11 +80,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 button.tag:hover{background:var(--line)}
 .empty{color:var(--muted);text-align:center;padding:34px 12px;font-size:15px}
 .banner{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.banner .btn{flex:0 0 auto;white-space:nowrap}
 /* home composer */
 .today{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 14px 12px;margin:4px 0 12px;box-shadow:0 6px 18px -12px rgba(120,90,30,.35)}
 .today textarea,.composer textarea{resize:none;max-height:38vh;min-height:46px;font-family:var(--serif);font-size:17px;line-height:1.45}
 .today textarea{border:0;background:none;padding:4px 2px;min-height:70px;border-radius:0}
-.today .bar{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+.today .cbar{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
 .moodpick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:0;overflow:hidden}
 .moodpick button{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--muted);padding:0}
 .moodpick button.on{color:#fff;border-color:transparent}
@@ -121,7 +123,7 @@ button.tag:hover{background:var(--line)}
 .msg.assistant{border:1px solid var(--line);background:var(--card);border-radius:6px 18px 18px 18px;padding:12px 14px;margin-right:18px;font-size:15.5px;white-space:normal}
 .msg.assistant>:last-child{margin-bottom:0}
 .msg.assistant p,.report p{margin:0 0 8px}.msg.assistant ul,.msg.assistant ol,.report ul,.report ol{margin:4px 0 8px;padding-left:20px}
-.msg.assistant .mfoot{display:flex;justify-content:flex-end;margin-top:4px}
+.msg.assistant .mfoot{display:flex;justify-content:flex-end;margin-top:2px;margin-bottom:-4px}
 .micon{background:none;border:0;padding:4px 6px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:8px}
 .micon svg{width:15px;height:15px}.micon.on,.micon:hover{color:var(--accent)}
 .msg.note{font-size:12.5px;color:var(--muted);text-align:center;margin:-6px 0 14px}
@@ -192,6 +194,7 @@ svg.chart{width:100%;height:auto;display:block}
 @keyframes up{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;max-width:90vw;text-align:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+#app.insession~#toast{bottom:calc(132px + env(safe-area-inset-bottom))}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 details summary{cursor:pointer;color:var(--muted);font-size:14px;margin:10px 0}
 pre{background:var(--soft);padding:10px;border-radius:10px;font-size:12px;overflow:auto;white-space:pre-wrap}
@@ -334,14 +337,14 @@ const COLS=['sessions','tasks','memories','reports','recs','worries','templates'
 const blank=()=>({v:2,sessions:[],tasks:[],memories:[],reports:[],recs:[],worries:[],templates:[]});
 let data=blank();
 let cfg={provider:'gemini',baseUrl:PROVIDERS.gemini.base,model:'gemini-4-hydrogen',workModel:'gemini-3.5-flash-lite',deepModel:'',apiKey:'',grounding:true,style:'direct',name:'',depth:'default',theme:'light',lift:'0',worryHour:'',supaUrl:'',supaKey:'',vault:'',lastBackup:0};
-const ui={tab:'journal',memTab:'facts',sid:null,busy:false,ctl:null,error:'',errorFreeHint:false,q:'',showDone:false,syncMsg:'',models:[],analyzing:false,reporting:false,lastTier:'',prompt:null,recap:null,worry:null,calMonth:ymd().slice(0,7),recording:false,recSecs:0,transcribing:false,shrinking:'',speakingIdx:-1,deferRender:false,showKey:false,testMsg:''};
+const ui={tab:'journal',memTab:'facts',sid:null,busy:false,ctl:null,error:'',errorFreeHint:false,q:'',showDone:false,syncMsg:'',models:[],analyzing:false,reporting:false,lastTier:'',prompt:null,recap:null,worry:null,calMonth:ymd().slice(0,7),recording:false,recSecs:0,transcribing:false,shrinking:'',speakingIdx:-1,deferRender:false,showKey:false,testMsg:'',advOpen:false};
 const CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
 const env={sample:undefined,dictation:null,downloads:null,denied:false,used:false};
 const fb={enabled:false,loading:false,singleOwner:false,bridge:null,user:null,unsub:null,authError:'',popupFallback:false,seen:new Map(),loadedCols:new Set(),pushedOnBoot:false,busy:false,again:false,state:''};
 const live=a=>(a||[]).filter(x=>!x.deleted);
 const isGemini=()=>!CLAUDE&&cfg.provider==='gemini';
 const llmReady=()=>{if(CLAUDE)return env.sample!==null&&!env.denied;if(cfg.provider==='gemini')return !!(cfg.apiKey&&cfg.model);return !!(cfg.baseUrl&&cfg.model)};
-const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='pending'||k==='_analyzing'?undefined:v));
+const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='pending'||k==='_analyzing'||k==='_analyzeErr'||k==='_analyzeFreeHint'?undefined:v));
 
 /* ---------- local storage + vector cache ---------- */
 const store={db:null,
@@ -408,12 +411,13 @@ async function fbInit(){
   if(CLAUDE||!/^https?:$/.test(location.protocol))return;
   try{
     const r=await fetch('/api/config',{cache:'no-store'});
-    if(!r.ok)return;
+    if(!r.ok){try{localStorage.removeItem('inkling.fbMode')}catch(e){}return}
     const j=await r.json();
-    if(!j||!j.firebaseEnabled||!j.firebaseConfig)return;
+    if(!j||!j.firebaseEnabled||!j.firebaseConfig){try{localStorage.removeItem('inkling.fbMode')}catch(e){}return}
+    try{localStorage.setItem('inkling.fbMode','1')}catch(e){}
     fb.enabled=true;fb.singleOwner=!!j.singleOwner;fb.loading=true;render();
     const mod=await import('/firebase-bridge.js');
-    const bridge=mod.createFirebaseBridge(j.firebaseConfig,{singleOwner:fb.singleOwner});
+    const bridge=mod.createFirebaseBridge(j.firebaseConfig,{singleOwner:fb.singleOwner,sameOriginAuth:!!j.sameOriginAuth});
     if(!bridge)return;
     fb.bridge=bridge;
     fb.popupFallback=bridge.isEmbedded();
@@ -427,7 +431,7 @@ async function fbInit(){
         const incoming={v:2,sessions:[],tasks:[],memories:[],reports:[],recs:[],worries:[],templates:[]};
         incoming[col]=items;
         const normIn=normalize(incoming)[col];
-        for(const x of normIn)fb.seen.set(col+'/'+x.id,x.updatedAt||0);
+        for(const x of normIn){const k=col+'/'+x.id;fb.seen.set(k,Math.max(fb.seen.has(k)?fb.seen.get(k):-1,x.updatedAt||0))}
         const before=JSON.stringify(strip(data[col]));
         const m=new Map();
         for(const x of [...(data[col]||[]),...normIn]){const o=m.get(x.id);if(!o||(x.updatedAt||0)>(o.updatedAt||0))m.set(x.id,x)}
@@ -772,7 +776,7 @@ async function reply(s,deeper=false){if(ui.busy)return;ui.busy=true;ui.error='';
   catchUp()}
 function scrollEnd(){const m=$('#main');if(m)m.scrollTop=m.scrollHeight}
 
-async function analyze(s,quiet,recap,force){if((!force&&!needsAnalysis(s))||s._analyzing)return;s._analyzing=true;if(!quiet){ui.analyzing=true;ui.error='';render();scrollEnd()}else if(recap&&!ui.sid){ui.recap=s.id;render({background:true})}
+async function analyze(s,quiet,recap,force){if((!force&&!needsAnalysis(s))||s._analyzing)return;s._analyzing=true;delete s._analyzeErr;delete s._analyzeFreeHint;if(!quiet){ui.analyzing=true;ui.error='';render();scrollEnd()}else if(recap&&!ui.sid){ui.recap=s.id;render({background:true})}
   const open=live(data.tasks).filter(t=>!t.done);const mems=live(data.memories);
   const prompt='Analyze this journal entry (a conversation between a person, "Me", and their journal). Return ONLY one JSON object, no prose, no code fence, with exactly these keys:\n'+
   '"title": max 6 words\n"summary": 1 to 3 factual sentences about what happened and how they felt, written without "the user"\n"mood": integer 1-5 for the overall mood of the person (1 very low, 3 neutral, 5 very good)\n"emotions": up to 4 lowercase single words\n"topics": up to 4 lowercase short tags such as work, sleep, family, health, money\n"people": up to 4 other people who matter in this entry, by the name the person uses for them (first name, or a role such as "manager" if no name is given). Not the person themself.\n'+
@@ -787,10 +791,10 @@ async function analyze(s,quiet,recap,force){if((!force&&!needsAnalysis(s))||s._a
   'Existing open tasks:\n'+(open.map(t=>'['+t.id+'] '+t.text).join('\n')||'(none)')+'\nExisting memories:\n'+(mems.slice(-80).map(m=>'- '+m.text).join('\n')||'(none)')+
   '\nTheir taste in recommendations so far:\n'+taste()+
   '\nEarlier entries:\n'+(journals().filter(x=>x.id!==s.id&&x.summary).sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(x=>'- '+x.date+': '+x.summary).join('\n')||'(none)')+'\n\nEntry:\n'+sessionText(s);
-  let j=null,err='';
-  for(let i=0;i<2&&!j;i++){try{j=parseJson(await llm([{role:'user',content:prompt}],{system:'You extract structured data from journal entries. You output valid JSON only.',tier:'work',jsonSchema:isGemini()?ANALYSIS_SCHEMA:null}))}catch(e){err=e.message;if(!/json|Unexpected|position/i.test(err))break}}
+  let j=null,err='',freeHint=false;
+  for(let i=0;i<2&&!j;i++){try{j=parseJson(await llm([{role:'user',content:prompt}],{system:'You extract structured data from journal entries. You output valid JSON only.',tier:'work',jsonSchema:isGemini()?ANALYSIS_SCHEMA:null}))}catch(e){err=e.message;freeHint=!!e.suggestFree;if(!/json|Unexpected|position/i.test(err))break}}
   s._analyzing=false;ui.analyzing=false;
-  if(!j||typeof j!=='object'){if(!quiet){ui.error='Could not read this entry'+(err&&!/json|Unexpected|position/i.test(err)?': '+err:'. The model did not return usable data.');render()}else if(ui.recap===s.id){render({background:true})}return}
+  if(!j||typeof j!=='object'){const msg='Could not read this entry'+(err&&!/json|Unexpected|position/i.test(err)?': '+err:'. The model did not return usable data.');s._analyzeErr=msg;s._analyzeFreeHint=freeHint;if(!quiet){ui.error=msg;ui.errorFreeHint=freeHint;render()}else if(ui.recap===s.id){render({background:true})}return}
   const str=(v,len)=>typeof v==='string'?v.trim().slice(0,len):'';
   const strs=(a,n,len)=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,len)).slice(0,n);
   const tags=a=>[...new Set(strs(a,4,24).map(x=>x.toLowerCase()))];
@@ -1015,17 +1019,16 @@ function renderGate(){
     '<p class="hint" style="margin-top:14px">Your entries stay private to your account. Your Gemini API key is kept only on this device.</p></div></div>';
 }
 
-function isEditingOtherInput(){
+function isEditingInput(){
   const a=document.activeElement;
-  if(!a||a===document.body)return false;
   if($('#sheet.on'))return true;
-  if(a.id==='input')return false;
+  if(!a||a===document.body)return false;
   return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
 }
 
 function render(opts={}){
   if(fb.enabled&&!fb.user){renderGate();return}
-  if(opts.background&&isEditingOtherInput()){ui.deferRender=true;return}
+  if(opts.background&&isEditingInput()){ui.deferRender=true;return}
   ui.deferRender=false;
   const nav=$('#nav');nav.style.display='';
   const app=$('#app');const s=cur();const main=$('#main');const key=s?'s:'+s.id:ui.tab;const keep=main.dataset.key===key?main.scrollTop:0;
@@ -1110,8 +1113,9 @@ function viewJournal(){const today=ymd();const all=data.sessions.filter(visible)
   const nudgeBackup=!isNight()&&!CLAUDE&&!fb.enabled&&!(cfg.supaUrl&&cfg.supaKey&&cfg.vault)&&all.length>=5&&(cfg.lastBackup||0)<Date.now()-14*864e5;
   const cloudDown=CLAUDE&&['local','slow','error','full'].includes(cloud.state);
   const rsObj=ui.recap&&data.sessions.find(s=>s.id===ui.recap&&!s.deleted);
-  const rsReady=rsObj&&rsObj.analyzedAt&&!rsObj._analyzing;
-  const rsLoading=rsObj&&(rsObj._analyzing||needsAnalysis(rsObj));
+  const rsReady=rsObj&&rsObj.analyzedAt&&!rsObj._analyzing&&!rsObj._analyzeErr;
+  const rsLoading=rsObj&&rsObj._analyzing;
+  const rsErr=rsObj&&!rsObj._analyzing&&rsObj._analyzeErr;
   const wdue=isNight()?null:live(data.worries).filter(w=>!w.outcome&&w.checkDate&&w.checkDate<=today).sort((a,b)=>a.checkDate<b.checkDate?-1:1)[0];
   const openWorries=live(data.worries).filter(w=>!w.outcome);
   const worryTimeCard=!night&&cfg.worryHour!==''&&h>=+cfg.worryHour&&openWorries.length>0;
@@ -1124,10 +1128,10 @@ function viewJournal(){const today=ymd();const all=data.sessions.filter(visible)
   (night?'<p class="sub" style="margin-top:-8px">It is late. Put it down here; it will keep until morning.</p>':'')+
   '<div class="today"><span class="hint" style="margin:0 2px 6px;display:block">New entry</span>'+(ui.prompt?'<div class="pq"><span id="homeq">'+esc(ui.prompt.text)+'</span><button class="x" data-act="promptclear" aria-label="Remove prompt">×</button></div>':'')+
   '<textarea id="input" rows="2" placeholder="Write anything." aria-label="New journal entry"></textarea>'+
-  (ui.recording?'<div class="bar">'+recBarHtml()+'</div>':ui.transcribing?'<div class="bar"><span class="hint" style="margin:0"><span class="dots">Transcribing voice note</span></span></div>':
-    '<div class="bar">'+micBtn()+camBtn()+(night?'':'<button class="btn small" data-act="prompt">'+(ui.prompt?'Another prompt':'Give me a prompt')+'</button>')+'<span style="flex:1"></span><button class="btn primary" data-act="send">Send</button></div>')+
-  '<div class="bar">'+moodRow(t,'Mood now')+'</div></div>'+
-  (rsLoading?recapLoadingHtml():rsReady?recapHtml(rsObj,true):'')+
+  (ui.recording?'<div class="cbar">'+recBarHtml()+'</div>':ui.transcribing?'<div class="cbar"><span class="hint" style="margin:0"><span class="dots">Transcribing voice note</span></span></div>':
+    '<div class="cbar">'+micBtn()+camBtn()+(night?'':'<button class="btn small" data-act="prompt">'+(ui.prompt?'Another prompt':'Give me a prompt')+'</button>')+'<span style="flex:1"></span><button class="btn primary" data-act="send">Send</button></div>')+
+  '<div class="cbar">'+moodRow(t,'Mood now')+'</div></div>'+
+  (rsLoading?recapLoadingHtml():rsErr?'<div class="card"><span class="hint" style="margin:0">Saved · recap paused</span><div class="err" style="margin:6px 0 0"><span>'+esc(rsObj._analyzeErr)+'</span></div><div class="row" style="margin-top:10px"><button class="btn small primary" data-act="retryrecap" data-id="'+rsObj.id+'">Retry recap</button>'+(rsObj._analyzeFreeHint?'<button class="btn small" data-act="switchfree">Use Free tier</button>':'')+'<button class="btn small" data-act="recapclose">Dismiss</button></div></div>':rsReady?recapHtml(rsObj,true):'')+
   (due.length&&!night?'<div class="card"><span class="hint" style="margin:0">'+due.length+' task'+(due.length>1?'s':'')+' for today</span>'+due.slice(0,3).map(x=>taskRow(x,today)).join('')+(due.length>3?'<button class="x" data-act="tab" data-tab="tasks">See all '+due.length+'</button>':'')+'</div>':'')+
   '<div class="tools">'+[['worry','Park a worry'],['thought','Check a thought'],['steady','Breathe'],['ground','Ground']].map(o=>'<button class="btn" data-act="'+o[0]+'">'+svg(IC[o[0]])+'<span>'+o[1]+'</span></button>').join('')+'</div>'+
   (night?'':'<div class="rowlbl">Guided entries</div><div class="chips">'+orderedGuides().map(k=>'<button class="btn small" data-act="new" data-kind="'+k+'">'+KINDS[k]+'</button>').join('')+tpls.map(x=>'<button class="btn small" data-act="newtpl" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'<button class="btn small" data-act="new" data-kind="ask">Ask your journal</button><button class="btn small" data-act="addtpl">+ New guide</button></div>')+
@@ -1176,7 +1180,7 @@ function viewTasks(){const today=ymd();const all=live(data.tasks);const open=all
   const groups=[['Focus',focus],['Earlier',rest.filter(t=>t.due&&t.due<today).sort(by)],['Today',rest.filter(t=>t.due===today).sort(by)],['Upcoming',rest.filter(t=>t.due>today).sort(by)],['Someday',rest.filter(t=>!t.due)]];
   const doneWeek=done.filter(t=>(t.doneAt||0)>Date.now()-7*864e5).length;
   return '<h1>Tasks</h1><p class="sub">'+(open.length?open.length+' open':'Nothing open')+(doneWeek?' · '+doneWeek+' done this week':'')+'</p>'+
-  '<form class="addrow" data-form="addtask"><input type="text" name="text" placeholder="Add a task… “call the bank tomorrow”" autocomplete="off" aria-label="New task"><button class="btn primary">Add</button></form>'+
+  '<form class="addrow" data-form="addtask"><input type="text" name="text" placeholder="Add a task… e.g. call bank tomorrow" autocomplete="off" aria-label="New task"><button class="btn primary">Add</button></form>'+
   (open.length?groups.filter(g=>g[1].length).map(g=>'<div class="tgroup"><div class="dayh"><span>'+g[0]+'</span><span class="hint" style="margin:0;font-weight:400">'+g[1].length+'</span></div><div class="card tcard">'+g[1].map(t=>taskRow(t,today)).join('')+'</div></div>').join(''):'<div class="empty">Nothing on your list.<br>Things you say you will do in an entry land here.</div>')+
   (done.length?'<div class="row" style="justify-content:center;margin-top:16px"><button class="btn small" data-act="showdone">'+(ui.showDone?'Hide':'Show')+' done ('+done.length+')</button></div>'+(ui.showDone?'<div class="card tcard" style="margin-top:10px">'+done.slice(0,100).map(t=>taskRow(t,today)).join('')+'</div>':''):'')}
 
@@ -1193,8 +1197,7 @@ function viewMemory(){
     body=voted.length?'<p class="hint" style="margin:0 0 8px">From your thumbs. New recommendations lean on this.</p><div class="card">'+voted.slice(0,40).map(recRow).join('')+'</div>':'<div class="empty">No ratings yet.<br>Tap thumbs up or down on recommendations so Inkling learns your taste.</div>';
   }else{
     body='<form class="addrow" data-form="addmem"><input type="text" name="text" placeholder="Remember that…" autocomplete="off" aria-label="New memory"><button class="btn primary">Add</button></form>'+
-    (m.length?'<div style="margin-top:10px">'+m.map(x=>'<div class="task"><div class="tmain"><button class="body" data-act="editmem" data-id="'+x.id+'">'+esc(x.text)+'</button>'+(x.source?'<div class="meta">from your journal</div>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Nothing remembered yet.</div>')+
-    (voted.length?'<h2>Your taste</h2><p class="hint" style="margin:0 0 6px">From your thumbs. New recommendations lean on this.</p>'+voted.slice(0,8).map(recRow).join(''):'');
+    (m.length?'<div style="margin-top:10px">'+m.map(x=>'<div class="task"><div class="tmain"><button class="body" data-act="editmem" data-id="'+x.id+'">'+esc(x.text)+'</button>'+(x.source?'<div class="meta">from your journal</div>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Nothing remembered yet.</div>');
   }
   return '<h1>Memory</h1><p class="sub">What Inkling keeps in mind in every conversation, plus your saved shelf.</p>'+seg+body}
 
@@ -1325,7 +1328,7 @@ function llmCardHtml(compact){
     combosHtml+
     (gem?'':'<label for="s-model">Model</label><input type="text" id="s-model" data-cfg="model" value="'+esc(cfg.model)+'" list="models" placeholder="Type a model name or load the list" autocomplete="off" autocapitalize="off"><datalist id="models">'+modelList.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+baseField)+
     '<div class="row" style="margin-top:14px"><button class="btn primary small" data-act="test">Test connection</button>'+(compact?'<button class="btn small" data-act="close">Done</button>':'<button class="btn small" data-act="models">Load models</button>')+'<span class="hint" id="testmsg" style="margin:0">'+esc(ui.testMsg||'')+'</span></div>'+
-    (compact?'':'<details style="margin-top:10px"><summary>Customize models &amp; provider</summary>'+
+    (compact?'':'<details id="llm-adv" style="margin-top:10px"'+(ui.advOpen||!gem?' open':'')+'><summary>Customize models &amp; provider</summary>'+
     '<label for="s-provider">Provider</label><select id="s-provider" data-cfg="provider">'+opt(PROVIDERS,cfg.provider)+'</select>'+
     (gem?'<label for="s-model">Daily chat model</label><select id="s-model" data-cfg="model">'+gemOpts(cfg.model,false)+'</select>'+
       '<label for="s-work">Background extraction model</label><select id="s-work" data-cfg="workModel">'+gemOpts(cfg.workModel||'',true)+'</select>'+
@@ -1395,10 +1398,11 @@ async function importFile(file){try{const j=JSON.parse(await file.text());if(!j|
 /* ---------- events ---------- */
 let keyCheckT=null;
 const actions={
-  async signin(){if(!fb.bridge)return;fb.authError='';render();
+  async signin(){if(!fb.bridge)return;fb.authError='';const errEl=$('.gate .err');if(errEl)errEl.remove();
     try{await fb.bridge.signIn()}catch(e){const code=e&&e.code||'';
       if(['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request','auth/unauthorized-domain'].includes(code))fb.popupFallback=true;
       fb.authError=e&&e.message?e.message:'Could not sign in.';render()}},
+  retryrecap(el){const s=data.sessions.find(x=>x.id===el.dataset.id);if(!s)return;delete s._analyzeErr;delete s._analyzeFreeHint;analyze(s,true,true,true)},
   async signout(){if(!fb.bridge)return;await fb.bridge.signOut();toast('Signed out.')},
   hide(){$('#curtain').classList.add('on')},
   unhide(){$('#curtain').classList.remove('on')},
@@ -1556,8 +1560,9 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='file'&&t.files[0]){importFile(t.files[0]);t.value=''}
   else if(t.id==='photo-in'&&t.files[0]){handlePhoto(t.files[0]);t.value=''}
   else if(t.dataset.cfgBool){cfg[t.dataset.cfgBool]=!!t.checked;saveCfg()}
-  else if(t.dataset.cfg&&t.tagName==='SELECT'){cfg[t.dataset.cfg]=t.value;if(t.dataset.cfg==='provider'){cfg.baseUrl=PROVIDERS[t.value].base;cfg.model=t.value==='gemini'?'gemini-4-hydrogen':'';cfg.workModel=t.value==='gemini'?'gemini-3.5-flash-lite':'';cfg.deepModel='';ui.models=[]}saveCfg();applyTheme();render()}});
-document.addEventListener('focusout',()=>{if(ui.deferRender)setTimeout(()=>{if(ui.deferRender&&!isEditingOtherInput()){ui.deferRender=false;render()}},80)});
+  else if(t.dataset.cfg&&t.tagName==='SELECT'){cfg[t.dataset.cfg]=t.value;if(t.dataset.cfg==='provider'){cfg.baseUrl=PROVIDERS[t.value].base;cfg.model=t.value==='gemini'?'gemini-4-hydrogen':'';cfg.workModel=t.value==='gemini'?'gemini-3.5-flash-lite':'';cfg.deepModel='';ui.models=[];ui.advOpen=true}saveCfg();applyTheme();if($('#sheet.on')&&t.closest('#llm-setup'))actions.quicksetup();else render()}});
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='llm-adv')ui.advOpen=!!e.target.open},true);
+document.addEventListener('focusout',()=>{if(ui.deferRender)setTimeout(()=>{if(ui.deferRender&&!isEditingInput()){ui.deferRender=false;render()}},80)});
 document.addEventListener('keydown',e=>{if(e.target.id==='input'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();actions.send()}if(e.key==='Escape')closeSheet()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){tail();if(CLAUDE)cloud.push()}else if(CLAUDE&&cloud.ready&&!ui.busy&&Date.now()-(cloud.at||0)>60000)cloud.pull()});
 window.addEventListener('pagehide',tail);
@@ -1566,17 +1571,20 @@ if(window.visualViewport){const vv=window.visualViewport;const syncVV=()=>{const
 /* ---------- boot ---------- */
 (async function(){loadCfg();applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
   if(!CLAUDE&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+  const maybeFb=!CLAUDE&&/^https?:$/.test(location.protocol);
+  if(maybeFb&&localStorage.getItem('inkling.fbMode')==='1'){fb.enabled=true;fb.loading=true;renderGate()}
   await store.open();data=normalize(await store.get());
   try{const t=localStorage.getItem('inkling.tail');if(t){data=merge(normalize(JSON.parse(t)),data);await flush();localStorage.removeItem('inkling.tail')}}catch(e){}
-  render();
-  if(CLAUDE){const use=n=>window.claude.use(n).catch(()=>null);
+  if(CLAUDE){
+    render();
+    const use=n=>window.claude.use(n).catch(()=>null);
     use('sample').then(s=>{if(env.sample===undefined)env.sample=s;if(!s&&!ui.busy)render()});
     use('downloads').then(d=>{env.downloads=d});
     use('dictation').then(d=>{if(!d)return;env.dictation=d;try{d.onPartial(({text})=>voice.write(voice.fin+text));d.onFinal(({text})=>{voice.fin+=String(text).trim()+' ';voice.write(voice.fin)});d.onState(({state})=>voice.set(state==='listening'))}catch(e){}if(!ui.busy)render()});
     cloud.init()}
   else{
     await fbInit();
-    if(!fb.enabled){if(cfg.supaUrl&&cfg.supaKey&&cfg.vault)sync(true);setTimeout(catchUp,1500)}
+    if(!fb.enabled){fb.loading=false;render();if(cfg.supaUrl&&cfg.supaKey&&cfg.vault)sync(true);setTimeout(catchUp,1500)}
   }})();
 </script>
 </body>

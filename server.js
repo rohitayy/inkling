@@ -7,12 +7,13 @@ const admin = require('firebase-admin');
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+app.set('trust proxy', true);
+app.use('/api', express.json({ limit: '64kb' }));
 
-// Security headers (keep COOP compatible with Firebase Auth popup sign-in)
+// Security headers (keep COOP & Referrer-Policy compatible with Firebase Auth popup sign-in)
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   next();
 });
@@ -41,6 +42,7 @@ const allowedEmails = (process.env.ALLOWED_EMAILS || '')
   .split(',')
   .map((s) => s.trim().toLowerCase())
   .filter(Boolean);
+const sameOriginAuth = process.env.SAME_ORIGIN_AUTH !== 'false';
 
 let adminAuth = null;
 if (firebaseConfig && firebaseConfig.projectId) {
@@ -54,6 +56,70 @@ if (firebaseConfig && firebaseConfig.projectId) {
   }
 }
 
+// Transparent reverse proxy for /__/auth/* and /__/firebase/* (Firebase Option 3)
+// Eliminates cross-origin sessionStorage partitioning ("missing initial state") on iOS Safari & PWAs
+async function proxyFirebaseAuth(req, res) {
+  if (!firebaseConfig || !firebaseConfig.projectId) {
+    return res.status(404).send('Not found');
+  }
+  const upstreamHost = `${firebaseConfig.projectId}.firebaseapp.com`;
+  const targetUrl = `https://${upstreamHost}${req.originalUrl}`;
+  try {
+    const fwdHeaders = {};
+    for (const h of ['accept', 'accept-language', 'content-type', 'cookie', 'user-agent']) {
+      if (req.headers[h]) fwdHeaders[h] = req.headers[h];
+    }
+    const init = {
+      method: req.method,
+      headers: fwdHeaders,
+      redirect: 'manual',
+    };
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      if (chunks.length) init.body = Buffer.concat(chunks);
+    }
+    const upstream = await fetch(targetUrl, init);
+    res.status(upstream.status);
+    upstream.headers.forEach((value, key) => {
+      const k = key.toLowerCase();
+      if (['transfer-encoding', 'content-encoding', 'content-length', 'connection', 'keep-alive', 'x-frame-options'].includes(k)) return;
+      if (k === 'location') {
+        res.setHeader('Location', value.replace(`https://${upstreamHost}`, `${req.protocol}://${req.get('host')}`));
+        return;
+      }
+      res.setHeader(key, value);
+    });
+    const setCookies = typeof upstream.headers.getSetCookie === 'function' ? upstream.headers.getSetCookie() : [];
+    if (setCookies.length) {
+      res.setHeader('Set-Cookie', setCookies.map((c) => c.replace(/;\s*domain=[^;]+/gi, '')));
+    }
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    return res.send(buf);
+  } catch (err) {
+    console.error('Auth proxy error:', err.message);
+    return res.status(502).send('Auth proxy unavailable');
+  }
+}
+
+app.get('/__/firebase/init.json', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    return res.status(404).json({ error: 'Not configured' });
+  }
+  return res.json({
+    apiKey: firebaseConfig.apiKey,
+    authDomain: sameOriginAuth ? req.get('host') : firebaseConfig.authDomain,
+    projectId: firebaseConfig.projectId,
+    storageBucket: firebaseConfig.storageBucket || '',
+    messagingSenderId: firebaseConfig.messagingSenderId || '',
+    appId: firebaseConfig.appId,
+  });
+});
+
+app.use('/__/auth', proxyFirebaseAuth);
+app.use('/__/firebase', proxyFirebaseAuth);
+
 // Public runtime config (contains only public Firebase web SDK fields, never private secrets)
 app.get('/api/config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -63,6 +129,7 @@ app.get('/api/config', (req, res) => {
   return res.json({
     firebaseEnabled: true,
     singleOwner: allowedEmails.length > 0,
+    sameOriginAuth,
     firebaseConfig: {
       apiKey: firebaseConfig.apiKey,
       authDomain: firebaseConfig.authDomain,

@@ -27,7 +27,7 @@ export const OperationType = {
   WRITE: 'write',
 };
 
-export function createFirebaseBridge(firebaseConfig, { singleOwner = false } = {}) {
+export function createFirebaseBridge(firebaseConfig, { singleOwner = false, sameOriginAuth = false } = {}) {
   // Normalize 127.0.0.1 to localhost for Firebase Auth authorized domains
   if (typeof window !== 'undefined' && window.location.hostname === '127.0.0.1') {
     const normalized = new URL(window.location.href);
@@ -36,9 +36,17 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false } = {
     return null;
   }
 
-  const app = initializeApp(firebaseConfig);
+  const effectiveConfig =
+    sameOriginAuth &&
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    !/\.(firebaseapp\.com|web\.app)$/i.test(window.location.hostname)
+      ? { ...firebaseConfig, authDomain: window.location.host }
+      : firebaseConfig;
+
+  const app = initializeApp(effectiveConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || '(default)');
+  const db = getFirestore(app, effectiveConfig.firestoreDatabaseId || '(default)');
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
 
