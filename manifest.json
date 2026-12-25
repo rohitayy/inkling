@@ -1,0 +1,18 @@
+{
+  "name": "Inkling",
+  "short_name": "Inkling",
+  "description": "A private AI journal that talks back, detects tasks, and tracks your patterns.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff9ef",
+  "theme_color": "#0e7c6b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

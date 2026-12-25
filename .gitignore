@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.firebaserc
+firebase-applet-config.json
+public/firebase-bridge.js
+*.log
+.DS_Store
+tests/shot-*.png

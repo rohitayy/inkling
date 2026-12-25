@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inkling">
+<meta name="theme-color" content="#fff9ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+<title>Inkling</title>
+<meta name="claude:search" content="Inkling is a private AI journal that talks back. You write or dictate an entry, it reflects, asks a deeper question or tells you what to do, then tracks mood, tasks, memories and patterns over time. A calm, minimal mobile journaling companion with guided check-ins, a mood chart and a weekly review, similar to an AI diary or reflection app.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c6b'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23fff9ef'/%3E%3Ccircle cx='44' cy='20' r='4' fill='%23f3b63f'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fff9ef;--card:#ffffff;--ink:#27231e;--muted:#746c60;--line:#f0e6d6;--accent:#0e7c6b;--accent-ink:#fff;--warn:#b8492a;--soft:#f7eedd;--sun:#ffeeb8;--sun-ink:#5c4708;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+:root[data-theme=dark]{--bg:#171614;--card:#211f1c;--ink:#f1ece2;--muted:#a39c8f;--line:#322f2a;--accent:#6fcdb6;--accent-ink:#0c2a23;--warn:#f0997b;--soft:#2a2723;--sun:#4a3f1c;--sun-ink:#ffe7a3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:640px;margin:0 auto}
+main{flex:1;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch;padding:16px 18px 24px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:14px 2px 12px;font-size:12.5px;color:var(--muted);letter-spacing:.02em;position:relative}
+nav button.on{color:var(--ink);font-weight:600}
+nav button.on::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--accent)}
+h1{font-family:var(--serif);font-weight:500;font-size:28px;margin:6px 0 2px;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:28px 0 10px}
+h4{font-size:15px;margin:14px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.small{padding:6px 12px;font-size:13.5px;min-height:36px}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.5}
+.btn.mic,.btn.cam{padding:0;width:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center}
+.btn.mic svg,.btn.cam svg{width:18px;height:18px}
+.btn.mic.live{background:var(--warn);border-color:var(--warn);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips .btn{white-space:nowrap;flex:0 0 auto}
+input[type=text],input[type=password],input[type=url],input[type=date],input[type=time],input[type=search],textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.entry{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border:0;background:none;width:100%;text-align:left;position:relative}
+.entry .when{flex:0 0 58px;font-size:11.5px;color:var(--muted);padding-top:4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.entry .pip{margin-top:6px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--bg)}
+.entry.quiet .what span{font-size:13px}
+.day{margin:0 0 6px}
+.dayh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;margin:14px 0 2px}
+.trail{display:flex;gap:4px}.trail .pip{margin:0;width:8px;height:8px}
+.line{position:relative}
+.line::before{content:"";position:absolute;left:72.5px;top:14px;bottom:14px;width:1px;background:var(--line)}
+.entry .what{flex:1;min-width:0}
+.entry .what b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry .what span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:13.5px}
+.pip{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:7px;background:#d9cfbd}
+.m1{background:#e0654a}.m2{background:#f0a35e}.m3{background:#e9c867}.m4{background:#8fcf8a}.m5{background:#2fa37f}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:12.5px;margin:2px 4px 2px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;border:0}
+button.tag:hover{background:var(--line)}
+.empty{color:var(--muted);text-align:center;padding:36px 12px;font-size:15px}
+.banner{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+/* home composer */
+.today{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin:6px 0 12px;box-shadow:0 6px 18px -12px rgba(120,90,30,.35)}
+.today textarea,.composer textarea{resize:none;max-height:38vh;min-height:46px;font-family:var(--serif);font-size:17px;line-height:1.45}
+.today textarea{border:0;background:none;padding:4px 2px;min-height:72px;border-radius:0}
+.today .bar{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+.moodpick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:0}
+.moodpick button{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--muted);padding:0}
+.moodpick button.on{color:#fff;border-color:transparent}
+.moodpick button[data-n="1"]{border-color:#e0654a66}.moodpick button[data-n="2"]{border-color:#f0a35e88}.moodpick button[data-n="3"]{border-color:#d9b84a99}.moodpick button[data-n="4"]{border-color:#6fbf6a99}.moodpick button[data-n="5"]{border-color:#2fa37f88}
+.moodpick button.on.m1{background:#d5573c}.moodpick button.on.m2{background:#d9812f}.moodpick button.on.m3{background:#b8962a}.moodpick button.on.m4{background:#4f9f4a}.moodpick button.on.m5{background:#1f8f6d}
+.moodpick .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* session */
+#app.insession nav{display:none}
+#app.insession main{padding-bottom:8px}
+.shead{display:flex;align-items:center;gap:8px;margin:-8px -18px 6px;padding:4px 18px;position:sticky;top:-16px;background:var(--bg);z-index:2}
+.shead .t{flex:1;min-width:0;font-size:14px;color:var(--muted)}
+.shead .tbtn{background:none;border:0;padding:6px 8px;border-radius:10px;font-weight:600;color:var(--ink);font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shead .tbtn:active{background:var(--soft)}
+.icon{background:none;border:0;font-size:15px;padding:8px 10px 8px 0;color:var(--accent);font-weight:600;min-height:44px}
+.msg{margin:0 0 18px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;position:relative}
+.msg.user{font-family:var(--serif);font-size:18px;line-height:1.6}
+.msg.user .medit{display:inline-block;margin-left:8px;font-family:var(--sans);font-size:12px;color:var(--muted);background:none;border:0;padding:2px 4px;opacity:.65}
+.msg.user .medit:hover{opacity:1;color:var(--accent)}
+.msg.assistant{border-left:2px solid var(--accent);padding-left:14px;font-size:15.5px;white-space:normal}
+.msg.assistant p,.report p{margin:0 0 8px}.msg.assistant ul,.msg.assistant ol,.report ul,.report ol{margin:4px 0 8px;padding-left:20px}
+.msg.note{font-size:12.5px;color:var(--muted);text-align:center;margin:-6px 0 14px}
+.dots::after{content:"…";animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.err{color:var(--warn);font-size:14px;margin:0 0 14px}
+.composer{border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);display:none}
+#app.insession .composer{display:block}
+.composer .chips{margin-bottom:8px}
+.composer .in{display:flex;gap:8px;align-items:flex-end}
+.x{background:none;border:0;color:var(--muted);font-size:13px;padding:2px 6px;text-decoration:underline}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px 16px}
+.acts .btn{text-decoration:none;display:inline-flex;align-items:center;text-align:left;border-color:var(--accent);color:var(--accent);min-height:36px;white-space:normal}
+.rowlbl{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:12px 2px 6px}
+.got{font-size:13.5px;color:var(--muted);margin-top:8px}.got div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--ink);padding:2px 0}.got div>span{min-width:0}.got .x{flex:0 0 auto}
+#sheet .box{overflow-wrap:anywhere}
+/* tasks */
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.card .task:last-child{border-bottom:0;padding-bottom:2px}.card .task:first-of-type{padding-top:6px}
+.check{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--muted);background:none;margin-top:1px;padding:0;color:var(--accent-ink);font-size:13px;line-height:1}
+.task.done .check{background:var(--accent);border-color:var(--accent)}
+.task .body{flex:1;min-width:0;background:none;border:0;text-align:left;padding:0;overflow-wrap:anywhere}
+.task.done .body{color:var(--muted);text-decoration:line-through}
+.task .due{display:block;font-size:12.5px;color:var(--muted)}
+.task .due.over{color:var(--warn)}
+.task .src-link{color:var(--accent);text-decoration:underline;background:none;border:0;padding:0;font-size:12.5px}
+.task .tacts{display:flex;align-items:center;gap:2px;flex:0 0 auto;align-self:center}
+.star{background:none;border:0;padding:4px;font-size:16px;line-height:1;color:var(--muted);opacity:.55}
+.star.on{color:#d99a1e;opacity:1}
+.addrow{display:flex;gap:8px}.addrow .btn{flex:0 0 auto;white-space:nowrap}.addrow input[type=text]{min-width:0}.addrow input[type=date],.addrow input[type=time]{font-size:14px;padding-left:8px;padding-right:6px;min-width:0}
+.tgroup{margin-top:6px}.tcard{padding:2px 14px;margin:6px 0 0}.tcard .task:last-child{border-bottom:0}
+.task .defer{flex:0 0 auto;align-self:center;font-size:12.5px}
+.task .body{font-size:15.5px;line-height:1.35}.task.done .check{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* insights */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:var(--serif);font-size:26px;font-weight:500;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+svg.chart{width:100%;height:auto;display:block}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+.bar i{flex:1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar span:first-child,.bar button:first-child{flex:0 0 96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:none;border:0;padding:0;color:var(--ink)}
+.bar button:first-child:hover{color:var(--accent);text-decoration:underline}
+.bar span:last-child{flex:0 0 34px;text-align:right;color:var(--muted);font-size:12.5px}
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.caldow{font-size:11px;color:var(--muted);padding-bottom:4px}
+.calcell{min-height:36px;border-radius:10px;border:1px solid transparent;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;color:var(--muted);padding:2px}
+.calcell.has{color:var(--ink);font-weight:600;background:var(--soft)}
+.calcell.today{border-color:var(--accent)}
+.calcell .pip{margin:0;width:7px;height:7px}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:10}
+#sheet.on{display:flex}
+#sheet .box{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+details summary{cursor:pointer;color:var(--muted);font-size:14px;margin:10px 0}
+pre{background:var(--soft);padding:10px;border-radius:10px;font-size:12px;overflow:auto;white-space:pre-wrap}
+code{font-size:.9em;background:var(--soft);padding:1px 4px;border-radius:4px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+svg.net{width:100%;height:auto;display:block;touch-action:manipulation}
+svg.net g{cursor:pointer}
+svg.net text{font:600 11.5px var(--sans);fill:var(--ink);text-anchor:middle;pointer-events:none}
+svg.net text.cnt{fill:#fff;font-weight:700;font-size:11px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:2px 0 8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.kt{fill:#2aa58c}.ke{fill:#f1b740}.kp{fill:#e7745a}
+.conn{padding:7px 0;border-top:1px solid var(--line)}
+.pq{background:var(--sun);color:var(--sun-ink);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-family:var(--serif);font-size:17px;line-height:1.4;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.pq .x{color:inherit;text-decoration:none;font-size:18px;line-height:1;padding:0 2px}
+.recap{border-color:var(--accent)}
+.rec{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);color:var(--ink)}
+.rec:first-of-type{border-top:0}
+.rec .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700;display:block}
+.rec>span:first-child{flex:1;min-width:0}
+.rec .due{display:block;font-size:13px;color:var(--muted)}
+.rec a{display:inline-block;color:var(--accent);font-size:13px;padding:4px 0}
+.rec .racts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.rec .votes{display:flex;gap:4px;flex:0 0 auto}
+.thumb{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:15px;padding:0;opacity:.55}
+.thumb.on{opacity:1;border-color:var(--accent);background:var(--soft)}
+.breath{text-align:center;padding:10px 0 4px}
+.orb{width:150px;height:150px;border-radius:50%;margin:10px auto 18px;background:radial-gradient(circle at 35% 30%,var(--sun),var(--accent));transform:scale(.55);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1)}
+h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f3b63f;margin-left:6px;vertical-align:middle}
+.headbar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.chkrow{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:14px;color:var(--ink);cursor:pointer}
+.chkrow input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:0}
+/* auth lock gate & privacy curtain */
+.gate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:82vh;text-align:center;padding:24px 12px}
+.gate .mark{width:64px;height:64px;border-radius:18px;background:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:18px;position:relative;box-shadow:0 12px 28px -12px rgba(14,124,107,.55)}
+.gate .mark::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.gate .mark::after{content:"";width:9px;height:9px;border-radius:50%;background:#f3b63f;position:absolute;top:12px;right:12px}
+.gate h1{font-size:32px;margin:0 0 8px}
+.gate p{color:var(--muted);max-width:340px;margin:0 0 22px;font-size:15px}
+.gate .card{width:100%;max-width:360px;text-align:center;padding:20px}
+.gate .gbtn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#curtain{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#curtain.on{display:flex}
+
+/* ---------- app shell: fills its frame, thumb-sized controls, native-feeling motion ---------- */
+html,body{overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+#app{height:100%;position:relative;background:var(--bg)}
+@media (min-width:700px){body{background:var(--soft)}#app{box-shadow:0 0 0 1px var(--line),0 24px 60px -30px rgba(0,0,0,.35)}}
+button,nav,.chips,.tools,.dayh,h1,h2,.rowlbl{-webkit-user-select:none;user-select:none}
+main{padding:14px 18px 28px;scrollbar-width:none;overscroll-behavior:contain}main::-webkit-scrollbar{display:none}
+main.enter{animation:enter .22s ease-out}
+@keyframes enter{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:30px;line-height:1.15;margin:8px 0 2px;text-wrap:balance}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav{background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:6px 6px calc(max(14px,env(safe-area-inset-bottom)) + var(--lift,0px));flex:0 0 auto}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 0;font-size:11px;letter-spacing:.01em;min-height:50px}
+nav button .ic{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .15s,transform .1s}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--accent);font-weight:600}
+nav button.on .ic{background:var(--soft);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+nav button.on::before{display:none}
+nav button:active .ic{transform:scale(.9)}
+.btn{transition:transform .08s,background .15s}.btn:active{transform:scale(.97)}
+.entry[data-act]:active,.task .body:active{opacity:.55}
+.card{border-radius:18px;box-shadow:0 8px 20px -18px rgba(90,70,30,.45)}
+.today{border-radius:22px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:18px;padding:12px 4px 10px;font-size:12.5px;line-height:1.2;min-height:80px;text-align:center;white-space:normal;box-shadow:0 8px 20px -18px rgba(90,70,30,.45)}
+.tools .btn svg{width:24px;height:24px;color:var(--accent);flex:0 0 auto}
+.moodpick button{width:36px;height:36px;flex:0 0 36px;font-size:14px}
+.moodpick{overflow:hidden}.moodpick .lbl{flex:1;min-width:0}
+@media (max-width:359px){.moodpick button{width:30px;height:30px;flex:0 0 30px;font-size:13px}.moodpick{gap:5px}}
+.shead{margin:-14px -18px 10px;padding:4px 6px;top:-14px;border-bottom:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.shead .t{text-align:center;font-weight:600;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);padding:0}
+.ibtn svg{width:22px;height:22px}.ibtn.danger{color:var(--muted)}.ibtn:active{background:var(--soft)}
+.msg.assistant{border:1px solid var(--line);background:var(--card);border-radius:6px 18px 18px 18px;padding:12px 14px;margin-right:22px}
+.msg.assistant>:last-child{margin-bottom:0}
+.acts{margin:-10px 22px 18px 0}
+.composer{padding:8px 12px calc(max(12px,env(safe-area-inset-bottom)) + var(--lift,0px));background:var(--bg);flex:0 0 auto}
+.composer textarea{border-radius:22px;padding:10px 16px;min-height:44px}
+.composer .send{width:44px;height:44px;flex:0 0 44px;border-radius:50%;padding:0;min-height:0;display:inline-flex;align-items:center;justify-content:center}
+.composer .send svg{width:20px;height:20px}
+#sheet{background:rgba(24,18,8,.4)}
+#sheet.on{animation:fade .18s ease-out}
+#sheet .box{border-radius:24px 24px 0 0;padding-top:10px;animation:up .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px -12px rgba(0,0,0,.35)}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+@keyframes up{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#toast{bottom:calc(98px + env(safe-area-inset-bottom));box-shadow:0 10px 24px -10px rgba(0,0,0,.45);transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
+#toast.on{transform:translate(-50%,0)}
+h2{margin-top:26px}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main"></main>
+  <div class="composer" id="composer"></div>
+  <nav id="nav"></nav>
+</div>
+<div id="sheet"><div class="box" id="sheetbox"></div></div>
+<div id="curtain"><div style="font-family:var(--serif);font-size:26px">Inkling</div><p class="hint" style="margin:0">Journal hidden for privacy.</p><button class="btn primary" data-act="unhide">Show journal</button></div>
+<input type="file" id="photo-in" accept="image/*" hidden>
+<div id="toast" role="status"></div>
+<script>
+/* Inkling — a private journal that talks back. MIT License.
+   Runs cleanly in three modes from the same file:
+   1. Standalone (open locally or host statically: your own LLM key, local browser storage, optional Supabase sync)
+   2. Hosted private cloud mode (Google Sign-In + private per-user cloud sync + BYOK Gemini-native & multi-provider)
+   3. Inside Claude as an artifact (Claude answers, data saved privately to your Claude account). */
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ymd=(d=new Date())=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
+const parseYmd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmtDay=(s,long)=>{const d=parseYmd(s);if(isNaN(d))return String(s);return d.toLocaleDateString(undefined,long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'})};
+const MOODS=['','Rough','Low','Okay','Good','Great'];
+const KINDS={thought:'Thought check',journal:'Entry',morning:'Morning',evening:'Evening',gratitude:'Gratitude',untangle:'Untangle',weekly:'Week review',ask:'Ask',custom:'Guided'};
+const GUIDES={
+  morning:{open:'Good morning. What would make today a good day, and what is the one thing that matters most?',how:'This is a morning check-in. Help them name one priority and the one thing most likely to derail it. If they have stuck or deferred tasks listed below, gently ask whether to shrink one to a 5-minute start, reschedule it, or drop it. Keep it brief: they have a day to start.'},
+  evening:{open:'How did today go? What went well, what was hard, and what is still on your mind?',how:'This is an evening reflection. Help them close the day: what to keep, what to let go of, and one thing for tomorrow.'},
+  gratitude:{open:'Name three things from today or this week that you are glad about. Small ones count.',how:'This is a gratitude entry. Help them get specific about why each thing mattered. Do not turn it into problem solving.'},
+  untangle:{open:'What is the decision or problem you are stuck on? One or two sentences, messy is fine.',how:'They are untangling a decision or problem. Work through it one question per reply: what they actually want, the real options, what each costs, what they are avoiding, what would change their mind. Once the picture is clear, say what you would do and why.'},
+  weekly:{open:'Look back over the week. What moved forward, what stalled, and what did you learn about yourself?',how:'This is a weekly review. Compare what they say with the entries and tasks below and point out what they left out, including any tasks deferred repeatedly. Finish by helping them choose at most three priorities for next week.'}
+};
+const GEMINI_PRESETS=['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite','gemini-2.0-flash'];
+const PROVIDERS={
+  gemini:{label:'Google Gemini (Native)',base:'https://generativelanguage.googleapis.com/v1beta'},
+  openai:{label:'OpenAI',base:'https://api.openai.com/v1'},
+  anthropic:{label:'Anthropic (Claude)',base:'https://api.anthropic.com'},
+  openrouter:{label:'OpenRouter (any model)',base:'https://openrouter.ai/api/v1'},
+  groq:{label:'Groq',base:'https://api.groq.com/openai/v1'},
+  mistral:{label:'Mistral',base:'https://api.mistral.ai/v1'},
+  deepseek:{label:'DeepSeek',base:'https://api.deepseek.com/v1'},
+  ollama:{label:'Ollama (local)',base:'http://localhost:11434/v1'},
+  custom:{label:'Custom (OpenAI-compatible)',base:''}
+};
+const STYLES={
+  direct:'Be direct and concrete. Say the true thing plainly. No cheerleading, no filler, no cliches, no therapy-speak.',
+  gentle:'Be warm, calm and patient. Acknowledge the feeling first, then explore. Still be honest.',
+  coach:'Act like a sharp coach. Challenge assumptions, push for commitments and specific next steps.'
+};
+const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const IC={journal:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/>',tasks:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',insights:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',memory:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  worry:'<path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.3A4.5 4.5 0 0 1 17 18z"/>',thought:'<path d="M5 5h14v10H10l-4 4v-4H5z"/><path d="M9 10l2 2 4-4"/>',steady:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3.2"/>',ground:'<path d="M12 21V10"/><path d="M12 10c0-4 3-6.5 7-6.5 0 5-3 8-7 8z"/><path d="M12 15c0-3-2-5-6-5 0 4 2 6 6 6z"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',send:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',
+  cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  eye:'<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/>'};
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+/* ---------- state ---------- */
+const COLS=['sessions','tasks','memories','reports','recs','worries','templates'];
+const blank=()=>({v:2,sessions:[],tasks:[],memories:[],reports:[],recs:[],worries:[],templates:[]});
+let data=blank();
+let cfg={provider:'gemini',baseUrl:PROVIDERS.gemini.base,model:'gemini-2.5-flash',deepModel:'',apiKey:'',grounding:true,style:'direct',name:'',depth:'default',theme:'light',lift:'0',worryHour:'',supaUrl:'',supaKey:'',vault:'',lastBackup:0};
+const ui={tab:'journal',sid:null,busy:false,ctl:null,error:'',q:'',showDone:false,syncMsg:'',models:[],analyzing:false,reporting:false,lastTier:'',prompt:null,recap:null,worry:null,calMonth:ymd().slice(0,7),recording:false,transcribing:false,scanning:false,shrinking:''};
+const CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
+const env={sample:undefined,dictation:null,downloads:null,denied:false,used:false};
+const fb={enabled:false,loading:false,singleOwner:false,bridge:null,user:null,unsub:null,authError:'',popupFallback:false,seen:new Map(),busy:false,again:false,state:''};
+const live=a=>(a||[]).filter(x=>!x.deleted);
+const isGemini=()=>!CLAUDE&&cfg.provider==='gemini';
+const llmReady=()=>{if(CLAUDE)return env.sample!==null&&!env.denied;if(cfg.provider==='gemini')return !!(cfg.apiKey&&cfg.model);return !!(cfg.baseUrl&&cfg.model)};
+const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='pending'||k==='_analyzing'?undefined:v));
+
+/* ---------- local storage + vector cache ---------- */
+const store={db:null,
+  async open(){try{await new Promise((res,rej)=>{const r=indexedDB.open('inkling',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');if(!db.objectStoreNames.contains('vecs'))db.createObjectStore('vecs')};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}catch(e){this.db=null}},
+  async get(){if(this.db){try{const v=await new Promise((res,rej)=>{const r=this.db.transaction('kv').objectStore('kv').get('data');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(v)return v}catch(e){}}
+    try{const s=localStorage.getItem('inkling.data');return s?JSON.parse(s):null}catch(e){return null}},
+  async set(v){if(this.db){try{await new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,'data');t.oncomplete=res;t.onerror=()=>rej(t.error)});return}catch(e){}}
+    try{localStorage.setItem('inkling.data',JSON.stringify(v))}catch(e){if(!cloud.ready&&!fb.user)toast('Could not save on this device. Storage is full or blocked.')}},
+  async getVec(id){if(!this.db)return null;try{return await new Promise(res=>{const r=this.db.transaction('vecs').objectStore('vecs').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}catch(e){return null}},
+  async setVec(id,val){if(!this.db)return;try{await new Promise(res=>{const t=this.db.transaction('vecs','readwrite');t.objectStore('vecs').put(val,id);t.oncomplete=res;t.onerror=res})}catch(e){}}
+};
+let saveT=null,syncT=null,asked=false;
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,250);
+  if(!CLAUDE&&!fb.enabled&&!asked){asked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+  if(CLAUDE){clearTimeout(syncT);syncT=setTimeout(()=>cloud.push(),900)}
+  else if(fb.enabled&&fb.user){clearTimeout(syncT);syncT=setTimeout(()=>fbPush(),700)}
+  else if(!fb.enabled&&cfg.supaUrl&&cfg.supaKey&&cfg.vault){clearTimeout(syncT);syncT=setTimeout(()=>sync(true),4000)}}
+function flush(){clearTimeout(saveT);if(fb.enabled&&!fb.user)return Promise.resolve();return store.set(strip(data))}
+/* last-moment copy: capped at 1.5MB so large journals never freeze or blow localStorage quota */
+function tail(){if(fb.enabled&&!fb.user)return;flush();if(fb.enabled&&fb.user){fbPush();return}
+  try{const s=JSON.stringify(strip(data));if(s.length<1500000)localStorage.setItem('inkling.tail',s)}catch(e){}}
+function saveCfg(){try{localStorage.setItem('inkling.settings',JSON.stringify(cfg))}catch(e){}}
+function loadCfg(){try{const s=JSON.parse(localStorage.getItem('inkling.settings')||'null');if(s){cfg={...cfg,...s};
+  if(cfg.provider==='gemini'&&/\/v1beta\/openai\/?$/.test(cfg.baseUrl))cfg.baseUrl=PROVIDERS.gemini.base}}catch(e){}}
+const draft={get(){try{return localStorage.getItem('inkling.draft')||''}catch(e){return''}},set(v){try{v?localStorage.setItem('inkling.draft',v):localStorage.removeItem('inkling.draft')}catch(e){}}};
+function trackUsage(model,inTok,outTok){if(!inTok&&!outTok)return;try{const m=ymd().slice(0,7);const u=JSON.parse(localStorage.getItem('inkling.usage')||'{}');const cur=u.m===m?u:{m,in:0,out:0,calls:0,est:0};
+  cur.in+=(inTok||0);cur.out+=(outTok||0);cur.calls=(cur.calls||0)+1;
+  const pro=/pro|opus|gpt-4o|o1|o3/i.test(model||'');const inRate=pro?1.25:0.15;const outRate=pro?10.0:0.6;
+  cur.est=(cur.est||0)+(inTok||0)*inRate/1e6+(outTok||0)*outRate/1e6;
+  localStorage.setItem('inkling.usage',JSON.stringify(cur))}catch(e){}}
+function usageLabel(){try{const m=ymd().slice(0,7);const u=JSON.parse(localStorage.getItem('inkling.usage')||'{}');if(u.m!==m||!u.calls)return '';
+  const k=n=>n>=1000?(n/1000).toFixed(1)+'k':String(n);return 'This month: '+k(u.in)+' in · '+k(u.out)+' out (~$'+Math.max(0.01,u.est||0).toFixed(2)+' est.)'}catch(e){return ''}}
+
+function normalize(d){d=d&&typeof d==='object'?d:{};
+  const arr=k=>Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==='object'&&x.id).map(x=>({...x,id:String(x.id).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,80)})):[];
+  const out={v:2,sessions:arr('sessions'),tasks:arr('tasks'),memories:arr('memories'),reports:arr('reports'),recs:arr('recs'),worries:arr('worries'),templates:arr('templates')};
+  out.sessions.forEach(s=>{delete s._analyzing;s.messages=Array.isArray(s.messages)?s.messages.filter(m=>m&&typeof m.content==='string'&&!m.pending):[];s.kind=KINDS[s.kind]?s.kind:'journal';
+    s.date=/^\d{4}-\d{2}-\d{2}$/.test(s.date)?s.date:ymd(s.createdAt||Date.now());s.emotions=Array.isArray(s.emotions)?s.emotions.map(String):[];s.topics=Array.isArray(s.topics)?s.topics.map(String):[];s.people=Array.isArray(s.people)?s.people.map(String):[];
+    if(s.added&&typeof s.added==='object'){for(const k of['tasks','memories','done','steps'])s.added[k]=(Array.isArray(s.added[k])?s.added[k]:[]).map(x=>typeof x==='string'?{text:x}:x).filter(x=>x&&typeof x.text==='string')}else delete s.added});
+  out.recs=out.recs.filter(r=>typeof r.title==='string'&&REC[r.type]);out.worries=out.worries.filter(w=>typeof w.text==='string');
+  out.worries.forEach(w=>{if(w.checkDate&&!/^\d{4}-\d{2}-\d{2}$/.test(w.checkDate))w.checkDate=''});
+  out.tasks.forEach(t=>{t.text=String(t.text??'');t.done=!!t.done;if(t.due&&!/^\d{4}-\d{2}-\d{2}$/.test(t.due))t.due='';if(t.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time))t.time=''});out.memories.forEach(m=>{m.text=String(m.text??'')});out.reports=out.reports.filter(r=>typeof r.text==='string');
+  out.templates=out.templates.filter(t=>typeof t.name==='string'&&typeof t.open==='string');
+  return out}
+function merge(a,b){const out={v:2};for(const k of COLS){const m=new Map();for(const x of[...(a[k]||[]),...(b[k]||[])]){const o=m.get(x.id);if(!o||(x.updatedAt||0)>(o.updatedAt||0))m.set(x.id,x)}out[k]=[...m.values()]}return out}
+const touch=x=>{x.updatedAt=Date.now();return x};
+
+/* ---------- hosted private cloud sync ---------- */
+async function fbInit(){
+  if(CLAUDE||!/^https?:$/.test(location.protocol))return;
+  try{
+    const r=await fetch('/api/config',{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();
+    if(!j||!j.firebaseEnabled||!j.firebaseConfig)return;
+    fb.enabled=true;fb.singleOwner=!!j.singleOwner;fb.loading=true;render();
+    const mod=await import('/firebase-bridge.js');
+    const bridge=mod.createFirebaseBridge(j.firebaseConfig,{singleOwner:fb.singleOwner});
+    if(!bridge)return; // redirected 127.0.0.1 -> localhost
+    fb.bridge=bridge;
+    fb.popupFallback=bridge.isEmbedded();
+    bridge.watchAuth((user,err)=>{
+      if(fb.unsub){fb.unsub();fb.unsub=null}
+      fb.loading=false;
+      if(err){fb.user=null;fb.authError=err;data=blank();ui.sid=null;render();return}
+      if(!user){fb.user=null;data=blank();ui.sid=null;fb.seen.clear();fb.state='';render();return}
+      fb.user=user;fb.authError='';fb.state='ok';
+      fb.unsub=bridge.subscribeAll(user.uid,COLS,(col,items)=>{
+        const incoming={v:2,sessions:[],tasks:[],memories:[],reports:[],recs:[],worries:[],templates:[]};
+        incoming[col]=items;
+        const normIn=normalize(incoming)[col];
+        for(const x of normIn)fb.seen.set(col+'/'+x.id,x.updatedAt||0);
+        const before=JSON.stringify(strip(data[col]));
+        const m=new Map();
+        for(const x of [...(data[col]||[]),...normIn]){const o=m.get(x.id);if(!o||(x.updatedAt||0)>(o.updatedAt||0))m.set(x.id,x)}
+        data[col]=[...m.values()];
+        if(JSON.stringify(strip(data[col]))!==before){flush();if(!ui.busy)render()}
+      },(e)=>{
+        fb.state='error';toast('Could not sync one collection.');
+        console.error(e);
+      });
+      render();
+      setTimeout(catchUp,1500);
+    });
+  }catch(e){}
+}
+async function fbPush(){
+  if(!fb.enabled||!fb.user||!fb.bridge)return;
+  if(fb.busy){fb.again=true;return}
+  fb.busy=true;
+  let hadErr=false;
+  for(const k of COLS){
+    for(const x of (data[k]||[])){
+      const key=k+'/'+x.id;
+      const ts=x.updatedAt||0;
+      if(ts>(fb.seen.has(key)?fb.seen.get(key):-1)){
+        try{
+          const body=strip(x);
+          await fb.bridge.saveRecord(k,body);
+          fb.seen.set(key,body.updatedAt||0);
+        }catch(e){hadErr=true;console.error('Sync error on '+key,e)}
+      }
+    }
+  }
+  fb.state=hadErr?'error':'ok';if(!hadErr)fb.at=Date.now();
+  fb.busy=false;
+  const el=$('#cloudmsg');if(el)el.textContent=fbLabel();
+  if(fb.again){fb.again=false;fbPush()}
+}
+async function fbWipe(old){
+  if(!fb.enabled||!fb.user||!fb.bridge)return;
+  for(const k of COLS){
+    for(const x of (old[k]||[])){
+      try{await fb.bridge.deleteRecord(k,x.id);fb.seen.delete(k+'/'+x.id)}catch(e){}
+    }
+  }
+}
+function fbLabel(){
+  if(!fb.user)return 'Sign in to sync your journal privately.';
+  if(fb.state==='error')return 'Sync paused — will retry automatically.';
+  return 'Private cloud sync active · '+(fb.user.email||'Signed in')+(fb.at?' · '+new Date(fb.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
+}
+
+/* ---------- small ui helpers ---------- */
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+function openSheet(html){$('#sheetbox').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');const f=$('#sheetbox [autofocus]');if(f)setTimeout(()=>f.focus(),50)}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheetbox').innerHTML='';clearTimeout(ui.breathT);ui.worry=null}
+function md(src){const lines=esc(src).split('\n');let out='',list=null,para=[];
+  const inline=t=>t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const close=()=>{if(list){out+='</'+list+'>';list=null}},fl=()=>{if(para.length){out+='<p>'+inline(para.join('<br>'))+'</p>';para=[]}};
+  for(const raw of lines){const l=raw.trim();let m;
+    if(!l){fl();close();continue}
+    if((m=l.match(/^#{1,4}\s+(.*)/))){fl();close();out+='<h4>'+inline(m[1])+'</h4>';continue}
+    if((m=l.match(/^[-*•]\s+(.*)/))){fl();if(list!=='ul'){close();out+='<ul>';list='ul'}out+='<li>'+inline(m[1])+'</li>';continue}
+    if((m=l.match(/^\d+[.)]\s+(.*)/))){fl();if(list!=='ol'){close();out+='<ol>';list='ol'}out+='<li>'+inline(m[1])+'</li>';continue}
+    close();para.push(l)}
+  fl();close();return out}
+async function deliver(name,text,type){
+  if(env.downloads){try{await env.downloads.save({filename:name,data:text});return true}catch(e){if(e&&e.code==='declined')return false}}
+  else if(!CLAUDE){try{const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return true}catch(e){}}
+  openSheet('<h4>'+esc(name)+'</h4><p class="hint">Saving a file is not available in this view. Copy the text instead.</p><textarea id="copybox" rows="8" readonly></textarea><div class="row" style="margin-top:12px"><button class="btn primary" data-act="copybox">Copy</button><button class="btn" data-act="close">Close</button></div>');$('#copybox').value=text;return false}
+
+/* ---------- LLM (Claude Artifact + Native Gemini + OpenAI/Anthropic compatible) ---------- */
+class Cancelled extends Error{constructor(partial){super('cancelled');this.cancelled=true;this.partial=partial||''}}
+const CLAUDE_ERR={not_granted:'Claude was not allowed for this page, so there are no replies. Your entry is saved. Reload the page to be asked again.',sampling_disabled:'Claude is not available for this account. Your entry is saved.',session_expired:'You need to sign in to Claude again. Your entry is saved.',refused:'Claude declined to answer that.',empty_completion:'Claude returned nothing. Try again.',prompt_too_large:'That entry is too long to send in one go.'};
+const ANALYSIS_SCHEMA={type:'OBJECT',properties:{
+  title:{type:'STRING'},summary:{type:'STRING'},mood:{type:'INTEGER'},
+  emotions:{type:'ARRAY',items:{type:'STRING'}},topics:{type:'ARRAY',items:{type:'STRING'}},people:{type:'ARRAY',items:{type:'STRING'}},
+  tasks:{type:'ARRAY',items:{type:'OBJECT',properties:{text:{type:'STRING'},due:{type:'STRING',nullable:true},time:{type:'STRING',nullable:true},repeat:{type:'STRING',nullable:true},focus:{type:'BOOLEAN',nullable:true}},required:['text']}},
+  steps:{type:'ARRAY',items:{type:'OBJECT',properties:{text:{type:'STRING'},due:{type:'STRING',nullable:true}},required:['text']}},
+  done_task_ids:{type:'ARRAY',items:{type:'STRING'}},
+  memories:{type:'ARRAY',items:{type:'STRING'}},
+  worry:{type:'STRING',nullable:true},noticed:{type:'STRING',nullable:true},
+  recs:{type:'ARRAY',items:{type:'OBJECT',properties:{type:{type:'STRING'},title:{type:'STRING'},by:{type:'STRING'},why:{type:'STRING'},url:{type:'STRING',nullable:true}},required:['type','title','why']}},
+  next_prompt:{type:'STRING'}
+},required:['title','summary','mood','emotions','topics','people','tasks','steps','done_task_ids','memories','recs','next_prompt']};
+const GEMINI_SAFETY=['HARM_CATEGORY_HARASSMENT','HARM_CATEGORY_HATE_SPEECH','HARM_CATEGORY_SEXUALLY_EXPLICIT','HARM_CATEGORY_DANGEROUS_CONTENT'].map(category=>({category,threshold:'BLOCK_ONLY_HIGH'}));
+
+function pickModel(tier){
+  if(tier==='deep'&&cfg.deepModel&&cfg.deepModel.trim())return cfg.deepModel.trim();
+  return cfg.model.trim();
+}
+async function llm(messages,opts={}){
+  if(CLAUDE)return llmClaude(messages,opts);
+  if(cfg.provider==='gemini')return llmGemini(messages,opts);
+  return llmHttp(messages,opts);
+}
+async function llmClaude(messages,{system='',onDelta=null,tier='reply',signal}={}){
+  if(env.sample===undefined)env.sample=await Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null);
+  if(!env.sample||env.denied)throw new Error('Claude is not available in this view. Your entry is saved.');
+  const input=[...(system?[{role:'user',content:system}]:[]),...messages];
+  const modelTier=tier==='deep'?'complex':tier==='work'?'default':(['quick','default','complex'].includes(cfg.depth)?cfg.depth:'default');
+  const o={cache:false,modelTier};if(modelTier==='default')o.effort='low';if(signal)o.signal=signal;let last='';if(onDelta)o.onText=u=>{last=u.text;onDelta(u.text)};
+  try{const r=await env.sample(input,o);env.used=true;if(tier==='reply'&&r.modelTierApplied)ui.lastTier=r.modelTierApplied;return String(r.text||'').trim()}
+  catch(e){const code=e&&e.code;if(code==='cancelled')throw new Cancelled(e.text||last);if(code==='not_granted'||code==='sampling_disabled'||code==='not_declared')env.denied=true;
+    if(code==='rate_limited')throw new Error(e.reason==='usage_limit'?'You have reached your Claude usage limit for now. Your entry is saved; replies will work again later.':'Too many requests at once. Wait a moment and try again.');
+    throw new Error(CLAUDE_ERR[code]||'Claude could not answer just now. Your entry is saved. Try again.')}}
+
+async function llmGemini(messages,{system='',onDelta=null,tier='reply',signal,jsonSchema=null,useGrounding=false,onMeta=null,_noThink=false}={}){
+  if(!llmReady())throw new Error('Add your Gemini API key and model in Settings first.');
+  const model=pickModel(tier).replace(/^models\//,'');
+  let base=(cfg.baseUrl||PROVIDERS.gemini.base).trim().replace(/\/+$/,'').replace(/\/openai$/,'');
+  const stream=!!onDelta&&!jsonSchema;
+  const url=base+'/models/'+encodeURIComponent(model)+':'+(stream?'streamGenerateContent?alt=sse':'generateContent');
+  const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:Array.isArray(m.parts)?m.parts:[{text:String(m.content||'')}]}));
+  const body={contents,safetySettings:GEMINI_SAFETY,generationConfig:{}};
+  if(system)body.systemInstruction={parts:[{text:system}]};
+  if(jsonSchema){
+    body.generationConfig.responseMimeType='application/json';
+    body.generationConfig.responseSchema=jsonSchema;
+    if(!_noThink&&/2\.5-flash/i.test(model))body.generationConfig.thinkingConfig={thinkingBudget:0};
+  }
+  if(useGrounding&&cfg.grounding&&!jsonSchema){body.tools=[{google_search:{}}]}
+  const ctl=new AbortController();let timedOut=false;const timer=setTimeout(()=>{timedOut=true;ctl.abort()},120000);
+  if(signal){if(signal.aborted)ctl.abort();else signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
+  let text='',groundingLinks=[],usage=null,blocked='';
+  const stopped=()=>timedOut?new Error('Gemini took too long to answer.'):new Cancelled(text);
+  let res;
+  try{res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.apiKey},body:JSON.stringify(body),signal:ctl.signal})}
+  catch(e){clearTimeout(timer);if(e.name==='AbortError')throw stopped();throw new Error('Could not reach Gemini. Check your connection and API key.')}
+  try{
+    if(!res.ok){
+      let t=await res.text().catch(()=>'');let msg=t;try{const j=JSON.parse(t);msg=j.error?.message||t}catch(e){}
+      if(res.status===400&&!_noThink&&/thinking/i.test(msg)){clearTimeout(timer);return llmGemini(messages,{system,onDelta,tier,signal,jsonSchema,useGrounding,onMeta,_noThink:true})}
+      const hint=res.status===400&&/API_KEY_INVALID|API key not valid/i.test(msg)?' Check your Gemini API key.':res.status===401||res.status===403?' Check your Gemini API key.':res.status===404?' Model not found — try Load models in Settings.':res.status===429?' Gemini rate limit or free-tier quota reached. Wait a moment or switch to Flash Lite.':'';
+      throw new Error('Gemini error '+res.status+': '+String(msg).slice(0,220)+hint);
+    }
+    const consume=j=>{
+      if(j.promptFeedback&&j.promptFeedback.blockReason)blocked=j.promptFeedback.blockReason;
+      if(j.usageMetadata)usage=j.usageMetadata;
+      const cand=j.candidates&&j.candidates[0];
+      if(cand){
+        if(cand.finishReason==='SAFETY'||cand.finishReason==='PROHIBITED_CONTENT')blocked=cand.finishReason;
+        const chunks=cand.groundingMetadata&&cand.groundingMetadata.groundingChunks;
+        if(Array.isArray(chunks))for(const ch of chunks)if(ch.web&&ch.web.uri)groundingLinks.push({title:ch.web.title||'',uri:ch.web.uri});
+        const parts=cand.content&&cand.content.parts;
+        if(Array.isArray(parts)){
+          for(const p of parts){if(p.thought)continue;if(typeof p.text==='string'&&p.text){text+=p.text;if(onDelta)onDelta(text)}}
+        }
+      }
+    };
+    const ct=res.headers.get('content-type')||'';
+    if(stream&&res.body&&ct.includes('text/event-stream')){
+      const rd=res.body.getReader();const dec=new TextDecoder();let buf='';
+      for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const p=line.slice(5).trim();if(!p||p==='[DONE]')continue;
+          try{const j=JSON.parse(p);if(j.error)throw new Error('Gemini error: '+(j.error.message||'unknown').slice(0,200));consume(j)}catch(e){if(String(e.message).startsWith('Gemini error'))throw e}}}
+    }else{const j=await res.json();consume(j)}
+    if(usage)trackUsage(model,usage.promptTokenCount||0,usage.candidatesTokenCount||0);
+    if(onMeta&&groundingLinks.length)onMeta({groundingLinks});
+    if(!text.trim()){
+      if(blocked)throw new Error('Gemini paused this reply due to a safety filter ('+blocked+'). Your entry is saved; you can rephrase or try another model.');
+      throw new Error('Gemini returned an empty reply. Try again or pick another model.');
+    }
+    return text.trim();
+  }catch(e){if(e.name==='AbortError')throw stopped();throw e}
+  finally{clearTimeout(timer)}
+}
+
+async function llmHttp(messages,{system='',onDelta=null,tier='reply',signal}={}){
+  if(!llmReady())throw new Error('Add your LLM in Settings first.');
+  const model=pickModel(tier);
+  let base=cfg.baseUrl.trim().replace(/\/+$/,'');const stream=!!onDelta;const headers={'Content-Type':'application/json'};let url,body;
+  if(cfg.provider==='anthropic'){base=base.replace(/\/v1$/,'');url=base+'/v1/messages';headers['x-api-key']=cfg.apiKey;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';
+    body={model,max_tokens:2400,messages,stream};if(system)body.system=system}
+  else{url=base+'/chat/completions';if(cfg.apiKey)headers.Authorization='Bearer '+cfg.apiKey;body={model,messages:[...(system?[{role:'system',content:system}]:[]),...messages],stream}}
+  const ctl=new AbortController();let timedOut=false;const timer=setTimeout(()=>{timedOut=true;ctl.abort()},120000);
+  if(signal){if(signal.aborted)ctl.abort();else signal.addEventListener('abort',()=>ctl.abort(),{once:true})}
+  let text='';const stopped=()=>timedOut?new Error('The model took too long to answer.'):new Cancelled(text);
+  let res;try{res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal:ctl.signal})}
+  catch(e){clearTimeout(timer);if(e.name==='AbortError')throw stopped();throw new Error('Could not reach the model. Check your connection and the base URL (or CORS for local models).')}
+  try{
+    if(!res.ok){let t=await res.text().catch(()=>'');let msg=t;try{const j=JSON.parse(t);msg=j.error?.message||(typeof j.error==='string'?j.error:'')||j.message||t}catch(e){}
+      const hint=res.status===401||res.status===403?' Check your API key.':res.status===404?' Check the base URL and model name.':res.status===429?' Rate limit or quota reached.':'';
+      throw new Error('Model error '+res.status+': '+String(msg).slice(0,220)+hint)}
+    const ct=res.headers.get('content-type')||'';
+    const pick=j=>{if(j.usage)trackUsage(model,j.usage.prompt_tokens||j.usage.input_tokens||0,j.usage.completion_tokens||j.usage.output_tokens||0);
+      if(j.type==='content_block_delta')return j.delta?.text||'';if(j.choices)return j.choices[0]?.delta?.content||j.choices[0]?.message?.content||'';if(Array.isArray(j.content))return j.content.map(c=>c.text||'').join('');return''};
+    if(stream&&res.body&&!ct.includes('application/json')){const rd=res.body.getReader();const dec=new TextDecoder();let buf='';
+      for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const p=line.slice(5).trim();if(!p||p==='[DONE]')continue;
+          try{const j=JSON.parse(p);if(j.error)throw new Error('Model error: '+(j.error.message||JSON.stringify(j.error)).slice(0,200));const d=pick(j);if(typeof d==='string'&&d){text+=d;onDelta(text)}}catch(e){if(String(e.message).startsWith('Model error'))throw e}}}}
+    else{const j=await res.json();text=pick(j);if(typeof text!=='string')text='';if(onDelta&&text)onDelta(text)}
+    if(!text.trim())throw new Error('The model returned an empty reply. Try again or pick another model.');
+    return text.trim()
+  }catch(e){if(e.name==='AbortError')throw stopped();throw e}
+  finally{clearTimeout(timer)}
+}
+function parseJson(t){t=String(t).replace(/```(?:json)?/gi,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('no json');return JSON.parse(t.slice(a,b+1))}
+
+/* ---------- Gemini embeddings for semantic Ask ---------- */
+async function embedText(text){
+  if(!isGemini()||!cfg.apiKey)return null;
+  const base=(cfg.baseUrl||PROVIDERS.gemini.base).trim().replace(/\/+$/,'').replace(/\/openai$/,'');
+  for(const m of ['gemini-embedding-001','text-embedding-004']){
+    try{
+      const r=await fetch(base+'/models/'+m+':embedContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.apiKey},body:JSON.stringify({content:{parts:[{text:String(text).slice(0,2500)}]}})});
+      if(!r.ok)continue;const j=await r.json();const vals=j.embedding&&j.embedding.values;
+      if(Array.isArray(vals)&&vals.length)return vals;
+    }catch(e){}
+  }
+  return null;
+}
+function cosine(a,b){if(!a||!b||a.length!==b.length)return 0;let dot=0,na=0,nb=0;for(let i=0;i<a.length;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]}return na&&nb?dot/(Math.sqrt(na)*Math.sqrt(nb)):0}
+async function semanticRetrieve(question,past){
+  const qv=await embedText(question);if(!qv)return [];
+  const scored=[];let fresh=0;
+  for(const x of past.slice(0,40)){
+    const cached=await store.getVec(x.id);
+    let vec=cached&&cached.at===(x.updatedAt||0)?cached.vec:null;
+    if(!vec&&fresh<8){fresh++;const body=(x.title||'')+' '+(x.summary||'')+' '+x.topics.join(' ')+' '+sessionText(x,1200);vec=await embedText(body);if(vec)await store.setVec(x.id,{at:x.updatedAt||0,vec})}
+    if(vec)scored.push({x,sim:cosine(qv,vec)});
+  }
+  return scored.filter(o=>o.sim>0.48).sort((a,b)=>b.sim-a.sim).slice(0,4).map(o=>o.x);
+}
+
+/* ---------- actions the journal can attach to a reply ---------- */
+const TAG=/\[\[\s*(tool|park|do|watch|listen|read)\s*:\s*([^\]]{1,200})\]\]/gi;const MEDIA={watch:'video',listen:'podcast',read:'book'};
+function splitReply(c){const acts=[];const text=String(c).replace(TAG,(m,k,v)=>{acts.push({k:k.toLowerCase(),v:v.trim()});return ''}).replace(/\[\[[^\]]*$/,'').replace(/\n{3,}/g,'\n\n').trim();return{text,acts:acts.slice(0,3)}}
+function plainReply(c){const r=splitReply(c);const label={tool:'Tool',park:'Park this worry',do:'Task',watch:'Watch',listen:'Listen',read:'Read'};return r.text+(r.acts.length?'\n'+r.acts.map(a=>'(Suggested: '+label[a.k]+': '+a.v.replace(/\s*\|\s*/,', ')+')').join('\n'):'')}
+function actsHtml(acts){const out=acts.map(a=>{const v=a.v;if(a.k==='tool'){const t=v.toLowerCase();return t.startsWith('breath')?'<button class="btn small" data-act="steady">Breathe for a minute</button>':t.startsWith('ground')?'<button class="btn small" data-act="ground">Ground yourself</button>':t.startsWith('thought')?'<button class="btn small" data-act="thought">Check this thought</button>':''}
+    if(a.k==='park')return '<button class="btn small" data-act="worry" data-text="'+esc(v)+'">Park this worry</button>';
+    if(a.k==='do')return '<button class="btn small" data-act="quicktask" data-text="'+esc(v)+'">+ '+esc(v)+'</button>';
+    const[title,by]=v.split('|').map(x=>x.trim());if(!title)return '';const l=recLink({type:MEDIA[a.k],title,by});return '<a class="btn small" href="'+l[0]+'" target="_blank" rel="noopener noreferrer">'+REC[MEDIA[a.k]]+': '+esc(title)+(by?' · '+esc(by):'')+'</a>'}).join('');
+  return out?'<div class="acts">'+out+'</div>':''}
+
+/* ---------- prompts ---------- */
+const norm=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const userCount=s=>s.messages.filter(m=>m.role==='user'&&!m.hidden).length;
+const visible=s=>!s.deleted&&(userCount(s)>0||s.moodSource==='me');
+function journals(){return data.sessions.filter(s=>s.kind!=='ask'&&visible(s))}
+function sessionText(s,max=12000){let t=s.messages.filter(m=>!m.hidden&&m.content.trim()).map(m=>m.role==='user'?'Me: '+m.content:'Journal: '+plainReply(m.content)).join('\n');return t.length>max?t.slice(-max):t}
+function getTemplate(s){return s.templateId?live(data.templates).find(t=>t.id===s.templateId):null}
+function stuckTasks(){const today=ymd();const cut=addDays(today,-3);return live(data.tasks).filter(t=>!t.done&&((t.deferCount||0)>=2||(t.due&&t.due<cut)))}
+function contextBlock(s,question,semHits){
+  const mem=live(data.memories).slice(-60).map(m=>'- '+m.text).join('\n')||'(nothing yet)';
+  const today=ymd();const openList=live(data.tasks).filter(t=>!t.done).slice(0,30);
+  const open=openList.map(t=>'- '+(t.focus?'[FOCUS] ':'')+t.text+(t.due?' (due '+t.due+(t.time?' '+t.time:'')+(t.due<today?', overdue':'')+')':'')+((t.deferCount||0)>=2?' [deferred '+t.deferCount+'x]':'')).join('\n')||'(none)';
+  const past=journals().filter(x=>x.id!==s.id).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0));
+  const n=s.kind==='ask'||s.kind==='weekly'?60:14;
+  const recent=past.slice(0,n).map(x=>'- '+x.date+' ['+KINDS[x.kind]+(x.mood?', mood '+x.mood+'/5':'')+(x.topics.length?', '+x.topics.join('/'):'')+'] '+(x.summary||sessionText(x,300).replace(/\n/g,' ')||'(mood check-in only)')).join('\n')||'(no earlier entries)';
+  let extra='';
+  if(question){
+    const words=[...new Set(norm(question).split(' ').filter(w=>w.length>3))];
+    const kwScored=past.map(x=>{const t=norm(sessionText(x,6000));return{x,score:words.reduce((n,w)=>n+(t.includes(w)?1:0),0)}}).filter(o=>o.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(o=>o.x);
+    const merged=[];const seen=new Set();
+    for(const x of [...(semHits||[]),...kwScored]){if(!seen.has(x.id)){seen.add(x.id);merged.push(x)}}
+    if(merged.length)extra='\n\n## Most relevant full entries\n'+merged.slice(0,5).map(x=>'### '+x.date+'\n'+sessionText(x,1800)).join('\n\n');
+  }
+  return '## What you remember about them\n'+mem+'\n\n## Their open tasks\n'+open+'\n\n## Earlier entries (newest first)\n'+recent+extra}
+function isNight(){const h=new Date().getHours();return h>=22||h<5}
+function loops(s){const from=addDays(ymd(),-7);const c={};for(const x of journals())if(x.id!==s.id&&x.date>=from)for(const t of x.topics)c[t]=(c[t]||0)+1;return Object.entries(c).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,2)}
+function loopNote(s){const l=loops(s);return l.length?'\nLOOP: '+l.map(e=>'"'+e[0]+'" has come up in '+e[1]+' entries this week').join('; ')+'. If today is about the same thing, do not explore it again. Name the loop once, kindly, then move to a next step, parking it, or what is in front of them.':''}
+function taste(){const v=live(data.recs).filter(r=>r.vote).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const f=n=>v.filter(r=>r.vote===n).slice(0,12).map(r=>REC[r.type].toLowerCase()+': '+r.title+(r.by?' ('+r.by+')':'')).join('; ')||'(none yet)';
+  const fmts={};for(const r of v)fmts[r.type]=(fmts[r.type]||0)+r.vote;
+  const pref=Object.entries(fmts).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).join(', ');
+  return 'Liked: '+f(1)+'\nNot for them: '+f(-1)+(pref?'\nPreferred formats: '+pref:'')}
+function askedNote(s){const ms=s.messages.filter(m=>!m.pending&&m.content.trim());const last=ms[ms.length-1];if(last&&last.hidden&&last.label==='Went deeper')return '';
+  const la=[...ms].reverse().find(m=>m.role==='assistant');return la&&/\?\s*$/.test(splitReply(la.content).text)?' Your previous message ended with a question, so this reply must not contain a question: give them something instead.':''}
+function systemFor(s,question,semHits){
+  const now=new Date();const today=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const who=cfg.name?' The person is called '+cfg.name+'.':'';
+  const safety='You are not a therapist and you do not diagnose. If they talk about harming themselves or someone else, or being in crisis, drop everything else: respond with care, take it seriously, and encourage them to contact local emergency services or a crisis line and a person they trust.';
+  if(s.kind==='ask')return 'You are Inkling, a private journal assistant. It is '+today+'.'+who+' '+STYLES[cfg.style]+'\nThe person is asking a question about their own life and journal. Answer from the entries, tasks and memory below. Cite dates when you refer to an entry. Name patterns you can actually see, and say plainly when the journal does not show enough. End with a clear recommendation when they ask what to do. Under 180 words unless asked for more. '+safety+'\n\n'+contextBlock(s,question,semHits);
+  const tpl=getTemplate(s);
+  const guideHow=tpl&&tpl.how?tpl.how:(GUIDES[s.kind]?GUIDES[s.kind].how:'');
+  return 'You are Inkling, a private journal that talks back. It is '+today+'.'+who+' '+STYLES[cfg.style]+
+  '\nHow to reply: 2 to 6 short sentences unless asked for more. Sound like a perceptive friend who knows them, not a chatbot. Start with the specific thing that matters in what they wrote; never open with praise, thanks, or a restatement of their words. Then be useful. Most replies should GIVE something, not ask. Pick what fits: (a) one concrete thing to try right now, with how to do it in a sentence or two, for example a three-line thought check (the thought, the evidence for and against, a fairer version), a ten-minute start on the smallest piece, writing the worry down and parking it, a breathing minute, a short walk, or a specific video, podcast or book; (b) a clear recommendation with the first step, when a decision or a pile of work is on the table; (c) an observation that links today to an earlier entry, with the date; (d) a question, only when you cannot help without the answer. Do not end with a question by default, never ask two replies in a row, and never tack a question onto a reply that already gave something. Match their energy: brief when they are brief, steady when they are upset, and do not force a silver lining. Use what you know about them below. '+
+  'You may attach up to two actions, each on its own final line, written exactly like this and only when it truly fits: [[tool: breathe]] or [[tool: ground]] or [[tool: thought]] (the app opens a one-minute breathing circle, a 5-4-3-2-1 grounding exercise, or a thought check), [[park: the worry in one sentence]], [[do: one small task they could add]], [[watch: title | creator or channel]], [[listen: show or episode | host]], [[read: book | author]]. For watch, listen and read, name only real, well-known things you are confident exist; for a meditation or breathing video, a well-known channel plus the topic is fine. Nothing medical and no news. The app turns these lines into buttons, so do not mention buttons or repeat them in the text.'+askedNote(s)+' Tasks and things to remember are captured automatically when the entry is closed, so do not list them back or offer to track them. Plain text, no headings, no bullet lists.'+
+  '\nWhen they are worrying or replaying something: do not analyse the worry further and do not ask why. Reflect it in one sentence, then help them do one of three things: name a small next step, park it until a set time, or come back to what is in front of them. Ask at most one question, about what or how, never why or what if. Do not reassure about things nobody can know (health, what others think, the future); say plainly that it cannot be known right now and that not knowing is uncomfortable but bearable. If they ask the same thing again, say kindly that you have answered and that asking again tends to feed the doubt. If a health concern is new or persistent, say once that a clinician is the right person. In those moments end with a statement, not a question.'+loopNote(s)+(isNight()?'\nIt is late at night. Help them put things down for the night. Open no new threads, ask no questions, and end with a short settling statement.':'')+
+  (guideHow?'\n'+guideHow:'')+'\n'+safety+'\n\n'+contextBlock(s)}
+function apiMessages(s){let msgs=s.messages.filter(m=>!m.pending&&m.content.trim()).map(m=>({role:m.role,content:m.content.slice(0,60000)}));
+  msgs=msgs.slice(-30);
+  if(!msgs.length||msgs[0].role!=='user')msgs.unshift({role:'user',content:'(I opened my journal.)'});
+  const out=[];for(const m of msgs){const l=out[out.length-1];if(l&&l.role===m.role)l.content+='\n\n'+m.content;else out.push({...m})}
+  if(out[out.length-1].role!=='user')out.push({role:'user',content:'(Please continue.)'});return out}
+
+/* ---------- sessions ---------- */
+const cur=()=>data.sessions.find(s=>s.id===ui.sid&&!s.deleted);
+const todays=kind=>live(data.sessions).find(x=>x.kind===kind&&x.date===ymd());
+function newSession(kind,opener,templateId){const s=touch({id:uid(),kind,date:ymd(),createdAt:Date.now(),messages:[],mood:null,moodSource:null,emotions:[],topics:[],people:[],title:'',summary:'',analyzedAt:0});
+  if(templateId)s.templateId=templateId;
+  const tpl=templateId?live(data.templates).find(t=>t.id===templateId):null;
+  const o=opener||(tpl&&tpl.open)||(GUIDES[kind]&&GUIDES[kind].open);if(o)s.messages.push({role:'assistant',content:o,t:Date.now()});data.sessions.push(s);return s}
+const moodOnly=()=>live(data.sessions).find(x=>x.kind==='journal'&&x.date===ymd()&&userCount(x)===0&&x.moodSource==='me');
+function startSession(kind,templateId){const s=newSession(kind,'',templateId);ui.sid=s.id;ui.error='';render();scrollEnd();setTimeout(()=>{const t=$('#input');if(t)t.focus()},60)}
+function dropEmpty(s){if(s&&!visible(s)&&!s.deleted){s.deleted=true;s.messages=[];touch(s)}}
+function leaveSession(){const s=cur();ui.sid=null;ui.error='';if(s){dropEmpty(s);save()}render();if(s&&needsAnalysis(s)&&!ui.busy)analyze(s,true,true)}
+const needsAnalysis=s=>s&&!s.deleted&&s.kind!=='ask'&&llmReady()&&userCount(s)>0&&s.analyzedCount!==userCount(s);
+function canAdvise(s){
+  let lastAdv=-1,lastUser=-1;
+  s.messages.forEach((m,i)=>{if(m.hidden&&m.label==='Asked what to do')lastAdv=i;if(m.role==='user'&&!m.hidden)lastUser=i});
+  return lastAdv<0||lastUser>lastAdv;
+}
+
+async function send(text,hiddenPrompt){const s=cur();if(!s||ui.busy)return;
+  if(text){s.messages.push({role:'user',content:text,t:Date.now()});draft.set('')}
+  else if(hiddenPrompt){s.messages.push({role:'user',content:hiddenPrompt.text,hidden:true,label:hiddenPrompt.label,t:Date.now()})}
+  touch(s);save();flush();ui.error='';
+  if(!llmReady()){render();scrollEnd();if(!ui.warned){ui.warned=true;toast(CLAUDE?'Saved. Replies are not available in this view.':'Saved. Add an LLM in Settings to get replies.')}return}
+  await reply(s)}
+async function reply(s){if(ui.busy)return;ui.busy=true;ui.error='';ui.ctl=new AbortController();
+  const lastUser=[...s.messages].reverse().find(m=>m.role==='user'&&!m.hidden);
+  const ph={role:'assistant',content:'',pending:true,t:Date.now()};s.messages.push(ph);render();scrollEnd();
+  let semHits=[];
+  if(s.kind==='ask'&&lastUser&&isGemini()){try{semHits=await semanticRetrieve(lastUser.content,journals().filter(x=>x.id!==s.id))}catch(e){}}
+  const sys=systemFor(s,s.kind==='ask'&&lastUser?lastUser.content:'',semHits);const msgs=apiMessages(s);
+  const tier=(s.kind==='untangle'||s.kind==='weekly')?'deep':'reply';
+  let grounded=[];
+  const paint=t=>{ph.content=t;const e=$('#pending');if(e&&ui.sid===s.id){const m=$('#main');const stick=m.scrollHeight-m.scrollTop-m.clientHeight<80;e.innerHTML=md(splitReply(t).text);if(stick)scrollEnd()}};
+  try{const out=await llm(msgs,{system:sys,onDelta:paint,tier,useGrounding:true,onMeta:m=>{if(m.groundingLinks)grounded=m.groundingLinks},signal:ui.ctl.signal});ph.content=out;delete ph.pending;
+    for(const a of splitReply(out).acts){const type=MEDIA[a.k];if(!type)continue;const[title,by]=a.v.split('|').map(x=>x.trim());if(!title||live(data.recs).some(r=>r.sid===s.id&&norm(r.title)===norm(title)))continue;
+      const gHit=grounded.find(g=>norm(g.title+' '+g.uri).includes(norm(title).split(' ')[0]||'__'));
+      data.recs.push(touch({id:uid(),sid:s.id,type,title:title.slice(0,160),by:(by||'').slice(0,100),why:'',url:gHit&&/^https?:\/\//.test(gHit.uri)?gHit.uri.slice(0,500):'',vote:0,saved:false,tried:false,from:'reply',createdAt:Date.now()}))}}
+  catch(e){if(e.cancelled&&(e.partial||ph.content).trim()){ph.content=(e.partial||ph.content).trim();delete ph.pending}
+    else{s.messages=s.messages.filter(m=>m!==ph);if(!e.cancelled&&ui.sid===s.id)ui.error=e.message||String(e)}}
+  ui.busy=false;ui.ctl=null;touch(s);save();if(ui.sid===s.id){render();scrollEnd()}else if(needsAnalysis(s))analyze(s,true);catchUp()}
+function scrollEnd(){const m=$('#main');m.scrollTop=m.scrollHeight}
+
+async function analyze(s,quiet,recap){if(!needsAnalysis(s)||s._analyzing)return;s._analyzing=true;if(!quiet){ui.analyzing=true;ui.error='';render();scrollEnd()}
+  const open=live(data.tasks).filter(t=>!t.done);const mems=live(data.memories);
+  const prompt='Analyze this journal entry (a conversation between a person, "Me", and their journal). Return ONLY one JSON object, no prose, no code fence, with exactly these keys:\n'+
+  '"title": max 6 words\n"summary": 1 to 3 factual sentences about what happened and how they felt, written without "the user"\n"mood": integer 1-5 for the overall mood of the person (1 very low, 3 neutral, 5 very good)\n"emotions": up to 4 lowercase single words\n"topics": up to 4 lowercase short tags such as work, sleep, family, health, money\n"people": up to 4 other people who matter in this entry, by the name the person uses for them (first name, or a role such as "manager" if no name is given). Not the person themself.\n'+
+  '"tasks": things the person said they will do or have to do, including implied ones such as a backlog they say they must clear, as [{"text": "...", "due": "YYYY-MM-DD" or null, "time": "HH:MM" (24h) or null, "repeat": "daily"|"weekdays"|"weekly" or null, "focus": true if they called it their #1 priority else false}]. Start each with a verb. Resolve relative dates against today. Not wishes, and not things only the journal suggested. Do not repeat existing open tasks.\n'+
+  '"steps": up to 3 concrete next steps that the journal recommended in this conversation, or that clearly follow from the entry, which the person has not committed to yet, as [{"text": "...", "due": "YYYY-MM-DD" or null}]. Start each with a verb. These are offered to the person, not added.\n'+
+  '"done_task_ids": ids of existing open tasks the person clearly says they have completed\n"memories": durable facts worth remembering long term (people and who they are, preferences, goals, recurring situations, decisions made) as short sentences. Neutral facts only: never store fears, moods, symptoms or negative judgements about themselves as facts. Not passing feelings or one-off events. Do not repeat existing memories.\n'+
+  '"worry": if the entry is mainly a worry about something that has not happened yet, that worry in one sentence in their own words; otherwise null\n'+
+  '"noticed": one sentence, addressed to them as "you", pointing out a real link between this entry and an earlier entry listed below, or something they said twice without noticing. Never alarming. null when there is no real link.\n'+
+  '"recs": up to 3 recommendations chosen for this person and this entry, as [{"type": "...", "title": "...", "by": "...", "why": "...", "url": null}]. Exactly one with type "do": something physical or absorbing that takes under 10 minutes and can be done today. Then at most two more, each of type "video" (a specific talk, lesson or channel on YouTube), "podcast" (a specific show or episode) or "book" (title in "title", author in "by", and in "why" the one idea from it that applies here, in your own words, never a quotation). Only real, well-known works you are confident exist; if you are not sure of an exact video or episode title, name the show or creator and the topic instead. "by" is the creator, show or author. "why" is one sentence tying it to this entry. Nothing medical, no news, nothing about illness. Follow their taste: more like what they liked, nothing like what they turned down.\n'+
+  '"next_prompt": one short question to open their next entry with, following up on the most important open thread here, written to them directly, max 18 words\n\n'+
+  'Today: '+ymd()+' ('+new Date().toLocaleDateString('en-GB',{weekday:'long'})+'). Entry date: '+s.date+'.\n'+
+  'Existing open tasks:\n'+(open.map(t=>'['+t.id+'] '+t.text).join('\n')||'(none)')+'\nExisting memories:\n'+(mems.slice(-80).map(m=>'- '+m.text).join('\n')||'(none)')+
+  '\nTheir taste in recommendations so far:\n'+taste()+
+  '\nEarlier entries:\n'+(journals().filter(x=>x.id!==s.id&&x.summary).sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(x=>'- '+x.date+': '+x.summary).join('\n')||'(none)')+'\n\nEntry:\n'+sessionText(s);
+  let j=null,err='';
+  for(let i=0;i<2&&!j;i++){try{j=parseJson(await llm([{role:'user',content:prompt}],{system:'You extract structured data from journal entries. You output valid JSON only.',tier:'work',jsonSchema:isGemini()?ANALYSIS_SCHEMA:null}))}catch(e){err=e.message;if(!/json|Unexpected|position/i.test(err))break}}
+  s._analyzing=false;ui.analyzing=false;
+  if(!j||typeof j!=='object'){if(!quiet){ui.error='Could not read this entry'+(err&&!/json|Unexpected|position/i.test(err)?': '+err:'. The model did not return usable data.');render()}return}
+  const str=(v,len)=>typeof v==='string'?v.trim().slice(0,len):'';
+  const strs=(a,n,len)=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,len)).slice(0,n);
+  const tags=a=>[...new Set(strs(a,4,24).map(x=>x.toLowerCase()))];
+  s.title=str(j.title,80)||s.title;s.summary=str(j.summary,600)||s.summary;
+  const m=Math.round(Number(j.mood));if(m>=1&&m<=5&&s.moodSource!=='me'){s.mood=m;s.moodSource='ai'}
+  s.emotions=tags(j.emotions);s.topics=tags(j.topics);{const seen=new Set();s.people=strs(j.people,4,30).filter(p=>{const k=p.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+  const prev=s.added||{tasks:[],memories:[],done:[]};
+  const okDue=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(parseYmd(d))?d:'';
+  const okTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)?t:'';
+  const okRep=r=>typeof r==='string'&&REPEAT[r]?r:'';
+  const added={tasks:[...prev.tasks],memories:[...prev.memories],done:[...prev.done],steps:[],noticed:str(j.noticed,300),worry:str(j.worry,300),worryDone:!!prev.worryDone,nextPrompt:str(j.next_prompt,200),fresh:{t:0,m:0}};
+  const have=new Set(data.tasks.filter(t=>!t.deleted||t.source===s.id).map(t=>norm(t.text)));
+  const nightOptIn=isNight();
+  for(const t of (Array.isArray(j.tasks)?j.tasks:[]).slice(0,8)){
+    const text=str(typeof t==='string'?t:t&&t.text,300);const k=norm(text);if(!k||have.has(k))continue;have.add(k);
+    const due=okDue(t&&t.due);const time=okTime(t&&t.time);const repeat=okRep(t&&t.repeat);const focus=!!(t&&t.focus);
+    if(nightOptIn){added.steps.push({text,due,time,repeat,focus})}
+    else{const rec=touch({id:uid(),text,due:due||(repeat||time?ymd():''),time,repeat,focus,deferCount:0,done:false,createdAt:Date.now(),source:s.id});data.tasks.push(rec);added.tasks.push({id:rec.id,text});added.fresh.t++}
+  }
+  for(const id of strs(j.done_task_ids,10,80)){const t=open.find(x=>x.id===id);if(t&&!t.done){completeTask(t);added.done.push({id:t.id,text:t.text})}}
+  const haveM=new Set([...mems,...prev.memories].map(x=>norm(x.text)));
+  for(const text of strs(j.memories,6,300)){const k=norm(text);if(!k||haveM.has(k))continue;haveM.add(k);const rec=touch({id:uid(),text,createdAt:Date.now(),source:s.id});data.memories.push(rec);added.memories.push({id:rec.id,text});added.fresh.m++}
+  for(const t of (Array.isArray(j.steps)?j.steps:[]).slice(0,3)){const text=str(typeof t==='string'?t:t&&t.text,300);const k=norm(text);if(!k||have.has(k))continue;have.add(k);added.steps.push({text,due:okDue(t&&t.due)})}
+  for(const r of data.recs)if(r.sid===s.id&&!r.vote&&!r.saved&&!r.deleted&&r.from!=='reply'){r.deleted=true;touch(r)}
+  const keptR=live(data.recs).filter(r=>r.sid===s.id);const seenR=new Set(keptR.map(r=>norm(r.title)));let nDo=keptR.filter(r=>r.type==='do').length,nMedia=keptR.length-nDo;
+  const freshMedia=[];
+  for(const r of (Array.isArray(j.recs)?j.recs:[])){const type=r&&REC[r.type]?r.type:'';const title=str(r&&r.title,160);if(!type||!title||seenR.has(norm(title)))continue;if(type==='do'?nDo++>=1:nMedia++>=2)continue;seenR.add(norm(title));
+    const url=typeof r.url==='string'&&/^https?:\/\//.test(r.url)?r.url.slice(0,500):'';
+    const rec=touch({id:uid(),sid:s.id,type,title,by:str(r.by,100),why:str(r.why,240),url,vote:0,saved:false,tried:false,createdAt:Date.now()});
+    data.recs.push(rec);if(type!=='do'&&!url)freshMedia.push(rec)}
+  if(recap&&!ui.sid)ui.recap=s.id;
+  const f=added.fresh;delete added.fresh;s.added=added;s.analyzedCount=userCount(s);s.analyzedAt=Date.now();touch(s);save();
+  if(!quiet||!ui.busy)render();if(!quiet)scrollEnd();
+  if(quiet&&recap)toast('Saved'+((f.t||f.m)?' · '+[f.t?f.t+' task'+(f.t>1?'s':''):'',f.m?f.m+' memor'+(f.m>1?'ies':'y'):''].filter(Boolean).join(', '):''));
+  if(isGemini()&&cfg.grounding&&freshMedia.length)enrichRecLinks(freshMedia).catch(()=>{})}
+
+async function enrichRecLinks(recs){
+  for(const r of recs.slice(0,2)){
+    let links=[];
+    try{
+      await llmGemini([{role:'user',content:'Find the official page or direct link for this '+r.type+': "'+r.title+'"'+(r.by?' by '+r.by:'')+'. Reply with just the title.'}],{tier:'work',useGrounding:true,onMeta:m=>{if(m.groundingLinks)links=m.groundingLinks}});
+      if(links.length&&/^https?:\/\//.test(links[0].uri)){r.url=links[0].uri.slice(0,500);touch(r);save();if(!ui.busy)render()}
+    }catch(e){}
+  }
+}
+
+let catching=false;
+async function catchUp(){if(catching||!llmReady()||(CLAUDE&&!env.used)||(fb.enabled&&!fb.user))return;catching=true;
+  try{const todo=live(data.sessions).filter(s=>s.id!==ui.sid&&needsAnalysis(s)&&!s._analyzing).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,2);for(const s of todo){if(ui.busy)break;await analyze(s,true)}}catch(e){}catching=false}
+
+async function makeReport(){if(ui.reporting)return;const js=journals().filter(s=>s.date>=addDays(ymd(),-30)).sort((a,b)=>a.date<b.date?-1:1);
+  if(!js.length){toast('Write a few entries first.');return}if(!llmReady()){toast(CLAUDE?'Claude is not available in this view.':'Add an LLM in Settings first.');return}
+  ui.reporting=true;ui.error='';render();
+  const lines=js.map(s=>s.date+' | '+KINDS[s.kind]+' | mood '+(s.mood||'?')+' | '+(s.emotions.join(', ')||'-')+' | '+(s.topics.join(', ')||'-')+' | '+(s.summary||sessionText(s,400).replace(/\n/g,' ')||'(mood only)')).join('\n');
+  const tasks=live(data.tasks);const today=ymd();
+  const prompt='Here are my journal entries from the last 30 days (date | type | mood 1-5 | emotions | topics | summary):\n'+lines+
+  '\n\nOpen tasks:\n'+(tasks.filter(t=>!t.done).map(t=>'- '+t.text+(t.due?' (due '+t.due+(t.due<today?', OVERDUE':'')+')':'')+((t.deferCount||0)>=2?' [deferred '+t.deferCount+'x]':'')).join('\n')||'(none)')+
+  '\nTasks completed in this period: '+tasks.filter(t=>t.done&&(t.doneAt||0)>Date.now()-30*864e5).length+
+  '\n\nWhat you remember about me:\n'+(live(data.memories).slice(-60).map(m=>'- '+m.text).join('\n')||'(nothing)')+
+  '\n\nConnections counted from the entries (topics, feelings and people that appear together):\n'+(connFacts(connData()).map(x=>'- '+x).join('\n')||'(not enough entries yet)')+
+  '\n\nWrite a review in markdown, under 300 words, with exactly these five headings: "## Patterns" (what repeats, what moves my mood up and down, with dates as evidence), "## Connections" (2 or 3 lines, each in the form "When X, Y tends to follow. So: one specific thing to do", built from the counted connections above and the people involved; fewer if the counts do not support them), "## What to do this week" (3 specific actions, most important first), "## Try something new" (1 or 2 ideas I have not mentioned), "## Go easy on" (one thing to ease off or stop pushing, said kindly, never a warning). Say so plainly if there is too little data for a claim.';
+  try{const text=await llm([{role:'user',content:prompt}],{system:'You are Inkling, a private journal that reviews patterns. Today is '+today+'. '+STYLES[cfg.style]+' You do not diagnose.',tier:'deep'});
+    data.reports.push(touch({id:uid(),createdAt:Date.now(),text:String(text||'').slice(0,12000),entries:js.length}));save()}catch(e){ui.error=e.message}
+  ui.reporting=false;render()}
+
+/* ---------- tasks ---------- */
+const REPEAT={'':'Does not repeat',daily:'Every day',weekdays:'Every weekday',weekly:'Every week'};
+function completeTask(t){t.done=true;t.doneAt=Date.now();touch(t);
+  if(t.repeat&&REPEAT[t.repeat]){const today=ymd();let base=t.due&&t.due>today?t.due:today;let next=addDays(t.repeat==='weekly'?(t.due||today):base,t.repeat==='weekly'?7:1);
+    if(t.repeat==='weekly')while(next<=today)next=addDays(next,7);
+    if(t.repeat==='weekdays')while([0,6].includes(parseYmd(next).getDay()))next=addDays(next,1);
+    data.tasks.push(touch({id:uid(),text:t.text,due:next,time:t.time||'',repeat:t.repeat,focus:!!t.focus,deferCount:0,done:false,createdAt:Date.now(),source:null}))}}
+async function shrinkTask(t){
+  if(!llmReady()){toast('Connect your LLM in Settings to break tasks down.');return}
+  ui.shrinking=t.id;render();
+  try{
+    const step=await llm([{role:'user',content:'Turn this stuck task into ONE tiny, concrete 5-minute first step I can actually start today. Start with a verb. Under 12 words. No quotes or preamble.\nTask: '+t.text}],{system:'You help people get unstuck with tiny first steps.',tier:'work'});
+    ui.shrinking='';render();
+    const clean=step.replace(/^["'\-\s•*]+|["'\s]+$/g,'').slice(0,200);
+    openSheet('<h4>A smaller first step</h4><p class="hint">Instead of tackling the whole thing: '+esc(t.text)+'</p><form data-form="shrinksave" data-id="'+t.id+'"><label>5-minute start</label><input type="text" name="text" value="'+esc(clean)+'" autofocus><div class="row" style="margin-top:14px"><button class="btn primary">Add first step</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>');
+  }catch(e){ui.shrinking='';render();toast(e.message||'Could not break down task.')}
+}
+
+/* ---------- worry log: capture, predict, sort, park, check back ---------- */
+function worrySheet(){const w=ui.worry;if(!w)return;const next=l=>'<div class="row" style="margin-top:14px"><button class="btn primary" data-act="worrynext">'+l+'</button><button class="btn" data-act="close">Cancel</button></div>';
+  const html={1:'<h4>What is the worry?</h4><p class="hint">One sentence.</p><textarea id="w-text" rows="3" autofocus>'+esc(w.text||'')+'</textarea>'+next('Next'),
+    2:'<h4>What exactly do you predict will happen?</h4><textarea id="w-pred" rows="3" autofocus></textarea><label for="w-date">Check back on</label><input type="date" id="w-date" value="'+addDays(ymd(),7)+'">'+next('Next'),
+    3:'<h4>Can you do anything about it in the next 48 hours?</h4><div class="row" style="margin-top:14px"><button class="btn primary" data-act="worryyes">Yes</button><button class="btn" data-act="worryno">No</button></div>',
+    4:'<h4>What is the smallest first step?</h4><input type="text" id="w-step" autofocus autocomplete="off"><label for="w-when">When</label><input type="date" id="w-when" value="'+addDays(ymd(),1)+'">'+next('Save'),
+    5:'<h4>'+(w.solvable?'Step saved to your tasks.':'Parked.')+'</h4><p>'+(w.solvable?'':'There is nothing to do about it right now. ')+'I will ask on '+esc(fmtDay(w.checkDate||ymd()))+' whether it happened. Nothing more needed for now.</p><div class="row" style="margin-top:14px"><button class="btn primary" data-act="close">Close</button></div>'}[w.step];
+  const keep=ui.worry;openSheet(html);ui.worry=keep}
+const GROUND=['Name five things you can see.','Four things you can touch. Touch one.','Three things you can hear.','Two things you can smell, or two smells you like.','One thing you can taste, or one slow sip of water.'];
+function groundSheet(){const i=ui.ground||0;const done=i>=GROUND.length;openSheet('<div class="breath"><h4>'+(done?'Done.':(5-i)+'')+'</h4><p style="font-family:var(--serif);font-size:19px;margin:8px 0 4px">'+(done?'You are here, and the room is the same room.':GROUND[i])+'</p><p class="hint">'+(done?'':'Take your time. Out loud if you can.')+'</p><div class="row" style="justify-content:center;margin-top:16px">'+(done?'<button class="btn primary" data-act="close">Close</button>':'<button class="btn primary" data-act="groundnext">Next</button><button class="btn" data-act="close">Stop</button>')+'</div></div>')}
+function worrySave(){const w=ui.worry;const rec=touch({id:uid(),text:w.text,prediction:w.prediction,checkDate:w.checkDate,solvable:!!w.solvable,step:w.stepText||'',outcome:'',createdAt:Date.now()});data.worries.push(rec);
+  if(w.solvable&&w.stepText)data.tasks.push(touch({id:uid(),text:w.stepText,due:w.stepWhen||'',deferCount:0,done:false,createdAt:Date.now(),source:null}));w.step=5;save();if(!cur())render()}
+
+/* ---------- cloud: Claude account storage ---------- */
+const cloud={root:null,ready:false,busy:false,again:false,seen:new Map(),state:CLAUDE?'connecting':'',
+  async init(){try{const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=db&&user?await user.id():null;
+      if(!id){this.state='local';paintCloud();return}this.root=db.doc('data/users/'+id+'/journal');await this.pull();this.push()}catch(e){this.state='error';paintCloud()}},
+  async pull(){if(!this.root||this.pulling)return;this.pulling=true;const remote={};const within=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);const timer=setTimeout(()=>{if(!this.ready){this.state='slow';paintCloud()}},10000);
+    try{for(const k of COLS){const snap=await within(this.root.collection(k).get(),20000);remote[k]=snap.docs.map(d=>strip(d.data()||{})).filter(x=>x&&x.id);for(const x of remote[k])this.seen.set(k+'/'+x.id,x.updatedAt||0)}
+      let wipedAt=0;try{const ms=await within(this.root.collection('meta').get(),20000);for(const d of ms.docs)if(d.id==='wipe')wipedAt=Number((d.data()||{}).at)||0}catch(e){}
+      const before=JSON.stringify(strip(data));data=merge(normalize(remote),data);if(wipedAt)for(const k of COLS)data[k]=data[k].filter(x=>(x.updatedAt||0)>wipedAt);this.ready=true;this.state='ok';this.at=Date.now();
+      if(JSON.stringify(strip(data))!==before){flush();if(!ui.busy)render()}}
+    catch(e){if(!this.ready)this.state='error'}this.pulling=false;clearTimeout(timer);paintCloud()},
+  async push(){if(!this.ready){if(this.root&&!this.pulling&&Date.now()-(this.tried||0)>15000){this.tried=Date.now();await this.pull()}if(!this.ready)return}if(this.busy){this.again=true;return}this.busy=true;
+    try{for(const k of COLS)for(const x of data[k]){const key=k+'/'+x.id;if((x.updatedAt||0)>(this.seen.has(key)?this.seen.get(key):-1)){const body=strip(x);await this.root.collection(k).doc(x.id).set(body);this.seen.set(key,body.updatedAt||0)}}
+      this.state='ok';this.at=Date.now()}
+    catch(e){this.state=e&&e.code==='quota_exceeded'?'full':'error'}
+    this.busy=false;paintCloud();if(this.again){this.again=false;this.push()}},
+  async wipe(old){if(!this.root)return;try{await this.root.collection('meta').doc('wipe').set({at:Date.now()})}catch(e){}for(const k of COLS){const ids=new Set((old[k]||[]).map(x=>x.id));try{const snap=await this.root.collection(k).get();snap.docs.forEach(d=>ids.add(d.id))}catch(e){}for(const id of ids){try{await this.root.collection(k).doc(id).delete()}catch(e){}this.seen.delete(k+'/'+id)}}},
+  label(){return({connecting:'Connecting to your Claude account…',ok:'Saved privately to your Claude account'+(this.at?' · '+new Date(this.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''),local:'Saved on this device only. Account storage is not available in this view.',slow:'Cannot reach your saved journal yet. Showing this device’s copy.',error:'Could not reach account storage just now. Changes are kept on this device and retried.',full:'Account storage is full. Export and remove old entries.'})[this.state]||''}};
+function paintCloud(){const e=$('#cloudmsg');if(e)e.textContent=CLAUDE?cloud.label():fb.enabled?fbLabel():''}
+
+/* ---------- sync: Supabase REST (standalone) ---------- */
+let syncing=false;
+async function sync(quiet){if(syncing)return;if(!(cfg.supaUrl&&cfg.supaKey&&cfg.vault)){if(!quiet)toast('Fill in the three Supabase fields first.');return}
+  syncing=true;ui.syncMsg='Syncing…';paintSync();
+  const base=cfg.supaUrl.trim().replace(/\/+$/,'')+'/rest/v1/inkling';const h={apikey:cfg.supaKey,Authorization:'Bearer '+cfg.supaKey,'Content-Type':'application/json'};
+  try{const r=await fetch(base+'?select=data&vault=eq.'+encodeURIComponent(cfg.vault),{headers:h});if(!r.ok)throw new Error('Supabase '+r.status+': '+(await r.text()).slice(0,160));
+    const rows=await r.json();const before=JSON.stringify(strip(data));
+    if(rows[0]&&rows[0].data)data=merge(normalize(rows[0].data),data);
+    const changed=JSON.stringify(strip(data))!==before;
+    const w=await fetch(base+'?on_conflict=vault',{method:'POST',headers:{...h,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{vault:cfg.vault,data:strip(data),updated_at:new Date().toISOString()}])});
+    if(!w.ok)throw new Error('Supabase '+w.status+': '+(await w.text()).slice(0,160));
+    await flush();ui.syncMsg='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    if(changed&&!ui.busy)render()}
+  catch(e){ui.syncMsg='Sync failed: '+(/Failed to fetch|NetworkError|Load failed/.test(e.message)?'could not reach Supabase':e.message)}
+  syncing=false;paintSync();if(!quiet)toast(ui.syncMsg)}
+function paintSync(){const e=$('#syncmsg');if(e)e.textContent=ui.syncMsg}
+
+/* ---------- voice (Gemini Audio MediaRecorder + Claude dictation + Web Speech fallback) ---------- */
+const voice={on:false,base:'',fin:'',rec:null,mediaRec:null,chunks:[],stream:null,
+  useGeminiAudio(){return isGemini()&&!!cfg.apiKey&&typeof MediaRecorder!=='undefined'&&navigator.mediaDevices&&typeof navigator.mediaDevices.getUserMedia==='function'},
+  available(){return !!(env.dictation||this.useGeminiAudio()||(!CLAUDE&&(window.SpeechRecognition||window.webkitSpeechRecognition)))},
+  set(on){this.on=on;const b=$('[data-act=mic]');if(b){b.classList.toggle('live',on);b.setAttribute('aria-pressed',on)}},
+  write(t){const el=$('#input');if(!el)return;el.value=this.base+t;autosize(el);draft.set(el.value)},
+  async toggle(){if(this.on){this.stop();return}const el=$('#input');if(!el)return;this.base=el.value.trim()?el.value.replace(/\s+$/,'')+' ':'';this.fin='';
+    if(env.dictation){this.set(true);env.dictation.start().catch(e=>{this.set(false);toast(e&&e.code==='not_granted'?'Microphone was not allowed.':'Could not start dictation.')});return}
+    if(this.useGeminiAudio()){
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+        const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+        this.chunks=[];this.stream=stream;this.mediaRec=mr;
+        mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)this.chunks.push(ev.data)};
+        mr.onstop=async()=>{
+          stream.getTracks().forEach(t=>t.stop());this.stream=null;this.mediaRec=null;this.set(false);
+          if(!this.chunks.length)return;
+          const blob=new Blob(this.chunks,{type:mr.mimeType||'audio/webm'});
+          if(blob.size<500)return;
+          toast('Transcribing voice note…');
+          try{
+            const b64=await blobToBase64(blob);
+            const cleanMime=(blob.type||'audio/webm').split(';')[0];
+            const text=await llmGemini([{role:'user',parts:[{inlineData:{mimeType:cleanMime,data:b64}},{text:'Transcribe this voice journal note faithfully in the speaker\'s exact words with clean punctuation. Return ONLY the transcript, no preamble.'}]}],{tier:'work'});
+            this.write(text.trim());toast('Voice note added.');
+          }catch(e){toast('Could not transcribe: '+(e.message||'error'))}
+        };
+        mr.start();this.set(true);toast('Recording… tap mic again to finish.');
+        return;
+      }catch(e){if(e&&e.name==='NotAllowedError'){toast('Microphone was not allowed.');return}}
+    }
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;
+    try{const r=new R();r.continuous=true;r.interimResults=true;r.lang=navigator.language||'en-US';
+      r.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)this.fin+=x[0].transcript.trim()+' ';else interim+=x[0].transcript}this.write(this.fin+interim)};
+      r.onend=()=>{this.rec=null;this.set(false)};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Microphone was not allowed.')};
+      r.start();this.rec=r;this.set(true)}catch(e){toast('Voice is not available in this browser.')}},
+  stop(){if(env.dictation){try{env.dictation.stop().catch(()=>{})}catch(e){}}else if(this.mediaRec&&this.mediaRec.state!=='inactive'){try{this.mediaRec.stop()}catch(e){}}else if(this.rec){try{this.rec.stop()}catch(e){}}this.set(false)}};
+
+function blobToBase64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result||'').split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(blob)})}
+async function handlePhoto(file){
+  if(!file||!isGemini()||!llmReady()){toast('Connect Google Gemini in Settings to scan photos or handwritten pages.');return}
+  toast('Reading image…');
+  try{
+    const imgUrl=URL.createObjectURL(file);
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=imgUrl});
+    URL.revokeObjectURL(imgUrl);
+    const max=1280;let w=img.width,h=img.height;if(w>max||h>max){const k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    const dataUrl=c.toDataURL('image/jpeg',0.82);const b64=dataUrl.split(',')[1];
+    const out=await llmGemini([{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:'If this image shows handwritten or printed journal notes, transcribe the full text faithfully. Otherwise, describe the moment warmly and factually in 1 to 2 first-person sentences for a journal entry. Return ONLY the text, no preamble.'}]}],{tier:'work'});
+    const el=$('#input');
+    if(el){el.value=(el.value.trim()?el.value.trim()+'\n\n':'')+out.trim();autosize(el);draft.set(el.value);el.focus();toast('Added from photo.')}
+  }catch(e){toast('Could not read image: '+(e.message||'error'))}
+}
+
+function applyTheme(){const dark=cfg.theme==='dark'||(cfg.theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--lift',(+cfg.lift||0)+'px');
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.removeAttribute('media');m.content=dark?'#171614':'#fff9ef'})}
+
+/* ---------- views ---------- */
+function renderGate(){
+  const main=$('#main');$('#composer').innerHTML='';$('#nav').style.display='none';
+  if(fb.loading){main.innerHTML='<div class="gate"><div class="mark"></div><h1>Inkling</h1><p>Unlocking your private journal…</p></div>';return}
+  const url=location.href;
+  main.innerHTML='<div class="gate"><div class="mark"></div><h1>Inkling</h1><p>A private journal that talks back, captures your tasks, and remembers what matters.'+(fb.singleOwner?' Locked to its owner.':'')+'</p>'+
+    '<div class="card">'+(fb.authError?'<div class="err" role="alert">'+esc(fb.authError)+'</div>':'')+
+    '<button class="btn primary gbtn" data-act="signin">Sign in with Google</button>'+
+    (fb.popupFallback?'<p class="hint" style="margin-top:12px">If the sign-in popup is blocked in this preview, <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Open in Browser to Sign In</a>.</p>':'')+
+    '<p class="hint" style="margin-top:14px">Your entries stay private to your account. Your Gemini API key is kept only on this device.</p></div></div>';
+}
+
+function render(){
+  if(fb.enabled&&!fb.user){renderGate();return}
+  const nav=$('#nav');nav.style.display='';
+  const app=$('#app');const s=cur();const main=$('#main');const key=s?'s:'+s.id:ui.tab;const keep=main.dataset.key===key?main.scrollTop:0;
+  const old=$('#input');const val=old?old.value:null;const foc=!!old&&document.activeElement===old;
+  app.classList.toggle('insession',!!s);
+  if(!nav.firstChild)nav.innerHTML=['journal','tasks','insights','memory','settings'].map(t=>'<button data-act="tab" data-tab="'+t+'"><span class="ic">'+svg(IC[t])+'</span><span>'+t[0].toUpperCase()+t.slice(1)+'</span></button>').join('');
+  for(const b of nav.children){const on=b.dataset.tab===ui.tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  if(s)renderSession(s);else{$('#composer').innerHTML='';main.innerHTML=({journal:viewJournal,tasks:viewTasks,insights:viewInsights,memory:viewMemory,settings:viewSettings})[ui.tab]()}
+  if(main.dataset.key!==key){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter')}
+  main.dataset.key=key;main.scrollTop=keep;
+  const t=$('#input');if(t){t.value=val!=null?val:draft.get();autosize(t);if(foc){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}}
+  if(voice.on)voice.set(true)}
+const pip=m=>'<i class="pip '+(m?'m'+m:'')+'" title="'+(m?MOODS[m]:'No mood yet')+'"></i>';
+const micBtn=()=>voice.available()?'<button class="btn mic" data-act="mic" aria-label="Dictate" aria-pressed="false">'+MIC+'</button>':'';
+const camBtn=()=>isGemini()&&llmReady()?'<button class="btn cam" data-act="photo" aria-label="Scan photo or handwriting">'+svg(IC.cam)+'</button>':'';
+const moodRow=(s,label)=>'<div class="moodpick"><span>'+label+'</span>'+[1,2,3,4,5].map(n=>'<button data-act="mood" data-n="'+n+'" aria-label="'+MOODS[n]+'" class="'+(s&&s.mood===n?'on m'+n:'')+'">'+n+'</button>').join('')+'<span class="lbl">'+(s&&s.mood?MOODS[s.mood]+(s.moodSource==='ai'?' (auto)':''):'')+'</span></div>';
+const PROMPTS=['What took less effort today than you expected?','What did you do on autopilot that went fine?','Describe one thing within arm\'s reach in detail.','Who made your day a little easier?','What would you tell a friend who had your exact day?','What can you stop carrying until Friday?','What did your body want today: rest, food, movement or quiet?','What small thing are you mildly looking forward to?','What did you handle this month that you were dreading?','If tomorrow only needed three things, which three?','What made you laugh, or nearly?','What is good enough as it is?','What is one thing you want to remember about today?','What surprised you this week?','What are you curious about right now?','What is a small win from the last 24 hours?','What would you do with a free afternoon and no guilt?','What did you eat, see or hear today that you enjoyed?','What is one thing you are proud of that nobody saw?','What would make tomorrow ten percent better?','Describe the weather inside your head, in one line.','What did you learn about someone today?','What would make today a good day?','Which part of your home do you like most, and why?'];
+function followUp(){if(isNight())return null;if(journals().some(s=>s.date===ymd()&&userCount(s)>0))return null;
+  const src=journals().filter(s=>s.added&&s.added.nextPrompt&&(s.analyzedAt||0)>Date.now()-5*864e5).sort((a,b)=>(b.analyzedAt||0)-(a.analyzedAt||0))[0];return src?src.added.nextPrompt:null}
+function nextPrompt(){const f=followUp();if(f&&!ui.usedFollow){ui.usedFollow=true;return{text:f,personal:true}}
+  const pool=PROMPTS.filter(p=>!ui.prompt||p!==ui.prompt.text);return{text:pool[Math.floor(Math.random()*pool.length)],personal:false}}
+function monthDays(){const m=ymd().slice(0,7);return new Set(journals().filter(s=>s.date.startsWith(m)).map(s=>s.date)).size}
+const REC={do:'Try',video:'Watch',podcast:'Listen',book:'Read'};
+function recLink(r){
+  if(r.url&&/^https?:\/\//.test(r.url))return [r.url,'Open link'];
+  const q=encodeURIComponent((r.title+' '+(r.by||'')).trim());
+  return r.type==='video'?['https://www.youtube.com/results?search_query='+q,'Find on YouTube']:r.type==='podcast'?['https://www.google.com/search?q='+q+'%20podcast','Find the podcast']:r.type==='book'?['https://www.google.com/search?tbm=bks&q='+q,'Find the book']:null}
+function recRow(r){const l=recLink(r);return '<div class="rec"><span><span class="k">'+REC[r.type]+(r.tried?' · Tried':'')+'</span>'+esc(r.title)+(r.by&&r.type!=='do'?' <span style="color:var(--muted)">· '+esc(r.by)+'</span>':'')+(r.why?'<span class="due">'+esc(r.why)+'</span>':'')+
+  '<div class="racts">'+(l?'<a href="'+l[0]+'" target="_blank" rel="noopener noreferrer">'+l[1]+'</a>':'')+
+  (r.type==='do'?'<button class="x" data-act="quicktask" data-text="'+esc(r.title)+'">+ Task</button>':'')+
+  '<button class="x" data-act="recsave" data-id="'+r.id+'">'+(r.saved?'Saved':'Save')+'</button>'+
+  '<button class="x" data-act="rectried" data-id="'+r.id+'">'+(r.tried?'Tried ✓':'Mark tried')+'</button></div></span>'+
+  '<span class="votes"><button class="thumb'+(r.vote===1?' on':'')+'" data-act="vote" data-id="'+r.id+'" data-v="1" aria-label="More like this" aria-pressed="'+(r.vote===1)+'">👍</button><button class="thumb'+(r.vote===-1?' on':'')+'" data-act="vote" data-id="'+r.id+'" data-v="-1" aria-label="Not for me" aria-pressed="'+(r.vote===-1)+'">👎</button></span></div>'}
+function recapHtml(s,home){const a=s.added||{tasks:[],memories:[],done:[]};
+  const item=(kind,x)=>{const rec=x.id&&data[kind].find(r=>r.id===x.id);return rec&&!rec.deleted?'<div><span>'+esc(x.text)+'</span><button class="x" data-act="undoadd" data-kind="'+kind+'" data-id="'+x.id+'">Remove</button></div>':''};
+  const ts=a.tasks.map(x=>item('tasks',x)).join(''),ms=a.memories.map(x=>item('memories',x)).join('');
+  const steps=(a.steps||[]).map((x,i)=>x.added?'':'<div><span>'+esc(x.text)+'</span><button class="x" data-act="stepadd" data-id="'+s.id+'" data-i="'+i+'">Add to tasks</button></div>').join('');
+  const recs=live(data.recs).filter(r=>r.sid===s.id);const night=home&&isNight();const shown=night?recs.filter(r=>r.type==='do'):recs;
+  return '<div class="card'+(home?' recap':'')+'">'+(home?'<span class="hint" style="margin:0">Saved</span>':'')+'<b style="display:block">'+esc(s.title||'Entry')+'</b><div>'+esc(s.summary)+'</div><div style="margin-top:8px">'+[...s.emotions,...s.topics].map(t=>'<button class="tag" data-act="filtertag" data-tag="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
+  (a.noticed?'<div class="got">Noticed<div><span>'+esc(a.noticed)+'</span></div></div>':'')+
+  (a.worry&&!a.worryDone?'<div class="got">This reads like a worry you could park<div><span>'+esc(a.worry)+'</span><button class="x" data-act="worry" data-text="'+esc(a.worry)+'" data-sid="'+s.id+'">Park it</button></div></div>':'')+
+  (ts?'<div class="got">Added to tasks'+ts+'</div>':'')+(steps?'<div class="got">Suggested steps'+steps+'</div>':'')+(a.done.length?'<div class="got">Marked done<div><span>'+a.done.map(x=>esc(x.text)).join(' · ')+'</span></div></div>':'')+
+  (ms?'<div class="got">Remembered'+ms+'</div>':'')+(a.suggestion?'<div class="got">Idea<div><span>'+esc(a.suggestion)+'</span></div></div>':'')+
+  (shown.length?'<div class="got">For you'+shown.map(recRow).join('')+'</div>':'')+(night&&recs.length>shown.length?'<div class="hint">Things to watch, hear or read from this entry will be here tomorrow.</div>':'')+
+  (home?'<div class="row" style="margin-top:12px"><button class="btn small" data-act="recapclose">Close</button><span class="hint" style="margin:0">Nothing more needed for now.</span></div>':'')+'</div>'}
+function tally(){const w=live(data.worries).filter(x=>['no','partly','yes'].includes(x.outcome));return{n:w.length,no:w.filter(x=>x.outcome==='no').length}}
+const dueLabel=(d,today)=>d===today?'Today':d===addDays(today,1)?'Tomorrow':d===addDays(today,-1)?'Yesterday':fmtDay(d);
+const taskRow=(t,today)=>{
+  const stuck=!t.done&&((t.deferCount||0)>=2||(t.due&&t.due<addDays(today,-3)));
+  const srcExists=t.source&&data.sessions.some(s=>s.id===t.source&&!s.deleted);
+  const meta=[t.due?esc(dueLabel(t.due,today))+(t.time?', '+esc(t.time):''):'',t.repeat&&REPEAT[t.repeat]?REPEAT[t.repeat].toLowerCase():'',t.source&&!t.done?(srcExists?'<span data-act="open" data-id="'+t.source+'" style="color:var(--accent);text-decoration:underline;cursor:pointer">from your journal</span>':'from your journal'):''].filter(Boolean).join(' · ');
+  return '<div class="task '+(t.done?'done':'')+'"><button class="check" data-act="toggle" data-id="'+t.id+'" aria-label="'+(t.done?'Mark not done':'Mark done')+'">'+(t.done?'✓':'')+'</button><button class="body" data-act="edittask" data-id="'+t.id+'">'+(esc(t.text)||'<span style="color:var(--muted)">Untitled</span>')+
+  (meta?'<span class="due">'+meta+'</span>':'')+'</button><span class="tacts">'+
+  (!t.done?'<button class="star'+(t.focus?' on':'')+'" data-act="focus" data-id="'+t.id+'" aria-label="'+(t.focus?'Remove from focus':'Pin as focus')+'">'+(t.focus?'★':'☆')+'</button>':'')+
+  (stuck&&llmReady()?'<button class="x" data-act="shrink" data-id="'+t.id+'"'+(ui.shrinking===t.id?' disabled':'')+'>'+(ui.shrinking===t.id?'…':'Shrink')+'</button>':'')+
+  (!t.done&&t.due&&t.due<=today?'<button class="x defer" data-act="defer" data-id="'+t.id+'" aria-label="Move to tomorrow">Tomorrow</button>':'')+'</span></div>'};
+function parseWhen(text){const today=ymd();const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];let due='',time='';
+  let m=text.match(/\s+at\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*$/i);if(m){let h=+m[1];const mi=+(m[2]||0);const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h<24&&mi<60&&(ap||m[2]||h>12)){time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');text=text.slice(0,m.index)}}
+  m=text.match(/\s+(?:on\s+|by\s+)?(today|tonight|tomorrow|tmrw|next week|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s*$/i);
+  if(m){const w=m[1].toLowerCase();if(w==='today'||w==='tonight')due=today;else if(w==='tomorrow'||w==='tmrw')due=addDays(today,1);else if(w==='next week')due=addDays(today,7);else{const i=days.findIndex(d=>d.startsWith(w.slice(0,3)));const now=parseYmd(today).getDay();due=addDays(today,((i-now+7)%7)||7)}text=text.slice(0,m.index)}
+  if(time&&!due)due=today;return{text:text.trim(),due,time}}
+
+function viewJournal(){const today=ymd();const all=data.sessions.filter(visible).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const due=live(data.tasks).filter(t=>!t.done&&((t.due&&t.due<=today)||t.focus)).sort((a,b)=>(b.focus?1:0)-(a.focus?1:0)||(a.due||'9')<(b.due||'9')?-1:1);
+  const h=new Date().getHours();const hello=h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening';const md=monthDays();const t=moodOnly();const night=isNight();
+  const week=journals().filter(s=>s.date>=addDays(today,-7)).length;const rep=live(data.reports).sort((a,b)=>b.createdAt-a.createdAt)[0];
+  const nudgeReview=llmReady()&&!isNight()&&week>=3&&(!rep||rep.createdAt<Date.now()-6*864e5);
+  const nudgeBackup=!isNight()&&!CLAUDE&&!fb.enabled&&!(cfg.supaUrl&&cfg.supaKey&&cfg.vault)&&all.length>=5&&(cfg.lastBackup||0)<Date.now()-14*864e5;
+  const cloudDown=CLAUDE&&['local','slow','error','full'].includes(cloud.state);
+  const rs=ui.recap&&data.sessions.find(s=>s.id===ui.recap&&!s.deleted&&s.analyzedAt);
+  const wdue=isNight()?null:live(data.worries).filter(w=>!w.outcome&&w.checkDate&&w.checkDate<=today).sort((a,b)=>a.checkDate<b.checkDate?-1:1)[0];
+  const openWorries=live(data.worries).filter(w=>!w.outcome);
+  const worryTimeCard=!night&&cfg.worryHour!==''&&h>=+cfg.worryHour&&openWorries.length>0;
+  const look=isNight()||ui.lookOff?null:journals().find(s=>s.mood>=4&&s.title&&[7,30,365].some(n=>s.date===addDays(today,-n)));
+  const tpls=live(data.templates);
+  return '<div class="headbar"><div><h1>'+hello+(cfg.name?', '+esc(cfg.name):'')+'<i></i></h1><p class="sub">'+esc(fmtDay(today,true))+(md>1?' · '+md+' days written this month':'')+'</p></div>'+(fb.enabled?'<button class="ibtn" data-act="hide" aria-label="Hide screen for privacy" title="Hide screen">'+svg(IC.eye)+'</button>':'')+'</div>'+
+  (llmReady()?'':CLAUDE?'<div class="banner"><span>'+(env.denied?'Claude is switched off for this page, so there are no replies. Reload to be asked again. Entries still save.':'Claude replies are not available in this view. Entries still save.')+'</span></div>':'<div class="banner"><span>Connect an LLM to get replies and insights.</span><button class="btn small" data-act="tab" data-tab="settings">Set up</button></div>')+
+  (cloudDown?'<div class="banner"><span>'+esc(cloud.label())+'</span></div>':'')+
+  (night?'<p class="sub" style="margin-top:-8px">It is late. Put it down here; it will keep until morning.</p>':'')+
+  '<div class="today"><span class="hint" style="margin:0 2px 6px;display:block">New entry</span>'+(ui.prompt?'<div class="pq"><span id="homeq">'+esc(ui.prompt.text)+'</span><button class="x" data-act="promptclear" aria-label="Remove prompt">×</button></div>':'')+
+  '<textarea id="input" rows="2" placeholder="Write anything." aria-label="New journal entry"></textarea>'+
+  '<div class="bar">'+micBtn()+camBtn()+(night?'':'<button class="btn small" data-act="prompt">'+(ui.prompt?'Another prompt':'Give me a prompt')+'</button>')+'<span style="flex:1"></span><button class="btn primary" data-act="send">Send</button></div><div class="bar">'+moodRow(t,'Mood now')+'</div></div>'+
+  '<div class="rowlbl">Feel-better tools</div><div class="tools">'+[['worry','Park a worry'],['thought','Check a thought'],['steady','Breathe'],['ground','Ground']].map(o=>'<button class="btn" data-act="'+o[0]+'">'+svg(IC[o[0]])+'<span>'+o[1]+'</span></button>').join('')+'</div>'+
+  (night?'':'<div class="rowlbl">Guided entries</div><div class="chips">'+['morning','evening','gratitude','untangle','weekly'].map(k=>'<button class="btn small" data-act="new" data-kind="'+k+'">'+KINDS[k]+'</button>').join('')+tpls.map(x=>'<button class="btn small" data-act="newtpl" data-id="'+x.id+'">'+esc(x.name)+'</button>').join('')+'<button class="btn small" data-act="new" data-kind="ask">Ask your journal</button><button class="btn small" data-act="addtpl">+ New guide</button></div>')+
+  (rs?recapHtml(rs,true):'')+
+  (wdue?'<div class="card"><span class="hint" style="margin:0">A prediction is due</span><div>'+esc(wdue.prediction||wdue.text)+'</div><div class="hint">Did it happen?</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="no">No</button><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="partly">Partly</button><button class="btn small" data-act="worryout" data-id="'+wdue.id+'" data-o="yes">Yes</button></div></div>':'')+
+  (worryTimeCard?'<div class="card"><span class="hint" style="margin:0">Worry time</span>'+openWorries.slice(0,3).map(w=>'<div class="task"><span class="body">'+esc(w.text)+'<span class="due">check '+esc(fmtDay(w.checkDate))+'</span></span><button class="x" data-act="worrydrop" data-id="'+w.id+'">Let go</button></div>').join('')+'</div>':'')+
+  (due.length&&!night?'<div class="card"><span class="hint" style="margin:0">'+due.length+' task'+(due.length>1?'s':'')+' for today</span>'+due.slice(0,3).map(x=>taskRow(x,today)).join('')+(due.length>3?'<button class="x" data-act="tab" data-tab="tasks">See all '+due.length+'</button>':'')+'</div>':'')+
+  (look?'<div class="card"><span class="hint" style="margin:0">A good day, '+esc(fmtDay(look.date))+'</span><div>'+esc(look.title)+'</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="open" data-id="'+look.id+'">Read it</button><button class="btn small" data-act="lookoff">Not now</button></div></div>':'')+
+  (nudgeReview?'<div class="card"><div>You wrote '+week+' entries this week. Want the patterns and what to do next?</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="reviewnow">Review my month</button></div></div>':'')+
+  (nudgeBackup?'<div class="card"><div>Your journal lives only in this browser. Keep a copy.</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="export" data-fmt="json">Back up now</button></div></div>':'')+
+  (all.length?'<h2>Timeline</h2>'+(all.length>4||ui.q?'<input type="search" id="q" placeholder="Search entries, topics, people…" value="'+esc(ui.q)+'">':'')+'<div id="entries">'+timelineHtml(all)+'</div>':'')}
+function filterEntries(all){const q=norm(ui.q);return q?all.filter(s=>norm((s.date||'')+' '+(s.title||'')+' '+(s.summary||'')+' '+s.topics.join(' ')+' '+s.emotions.join(' ')+' '+(s.people||[]).join(' ')+' '+sessionText(s,20000)).includes(q)):all}
+function timelineHtml(all){if(norm(ui.q))return entryList(filterEntries(all));const cut=addDays(ymd(),-(ui.span||30));const recent=all.filter(s=>s.date>=cut);const older=all.length-recent.length;
+  return (recent.length?entryList(recent,cut):'<div class="empty">Nothing in the last '+(ui.span||30)+' days.</div>')+(older?'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn small" data-act="older">Show older ('+older+')</button></div>':'')}
+function entryList(list,cut){if(!list.length)return '<div class="empty">No entries match.</div>';const today=ymd(),yest=addDays(today,-1);
+  const clock=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';const days=new Map();const put=(d,at,html,mood)=>{if(!days.has(d))days.set(d,[]);days.get(d).push({at:at||0,html,mood})};
+  for(const s of list){const first=(s.messages.find(m=>m.role==='user'&&!m.hidden)||{}).content||'';const only=!first&&s.kind!=='ask';const tpl=getTemplate(s);const kindLabel=tpl?tpl.name:KINDS[s.kind];
+    put(s.date,s.createdAt,'<button class="entry" data-act="open" data-id="'+s.id+'"><span class="when">'+esc(clock(s.createdAt))+'</span>'+(s.kind==='ask'?'<i class="pip"></i>':pip(s.mood))+'<span class="what"><b>'+esc(s.title||(s.kind==='ask'?first:only?'Mood check-in':kindLabel))+'</b><span>'+esc(s.summary||first||MOODS[s.mood||0])+'</span></span>'+(s.kind!=='journal'?'<span class="tag">'+esc(kindLabel)+'</span>':'')+'</button>',s.kind==='ask'?0:s.mood)}
+  if(!norm(ui.q))for(const w of live(data.worries)){const row=(at,t)=>(!cut||ymd(at)>=cut)&&put(ymd(at),at,'<div class="entry quiet"><span class="when">'+esc(clock(at))+'</span><i class="pip"></i><span class="what"><span>'+t+'</span></span></div>',0);
+    if(w.createdAt)row(w.createdAt,'Parked a worry: '+esc(w.text));if(w.closedAt&&w.outcome)row(w.closedAt,esc(w.outcome==='no'?'It did not happen: ':w.outcome==='partly'?'It partly happened: ':w.outcome==='yes'?'It happened, and you got through it: ':'Let go: ')+esc(w.prediction||w.text))}
+  return [...days.keys()].sort().reverse().map(d=>{const rows=days.get(d).sort((a,b)=>b.at-a.at);const ms=rows.filter(r=>r.mood).map(r=>r.mood).reverse();
+    return '<div class="day"><div class="dayh"><span>'+(d===today?'Today':d===yest?'Yesterday':esc(fmtDay(d)))+'</span>'+(ms.length>1?'<span class="trail" title="Mood through the day">'+ms.map(m=>'<i class="pip m'+m+'"></i>').join('')+'</span>':'')+'</div><div class="line">'+rows.map(r=>r.html).join('')+'</div></div>'}).join('')}
+
+function renderSession(s){const ask=s.kind==='ask';const tpl=getTemplate(s);const kLabel=tpl?tpl.name:KINDS[s.kind];
+  let h='<div class="shead"><button class="ibtn" data-act="back" aria-label="Back">'+svg(IC.back)+'</button><span class="t"><button class="tbtn" data-act="editdate" title="Change entry date">'+esc(kLabel)+' · '+esc(fmtDay(s.date))+'</button></span><button class="ibtn danger" data-act="delsession" aria-label="Delete this entry">'+svg(IC.trash)+'</button></div>';
+  if(!ask)h+='<div style="margin:2px 0 14px">'+moodRow(s,'Mood')+'</div>';
+  if(!ask&&s.date<ymd())h+='<div class="msg note" style="margin:-4px 0 14px">An earlier entry. Writing below adds to it. For a fresh one, go back and write on the home screen.</div>';
+  s.messages.forEach((m,idx)=>{if(m.hidden){h+='<div class="msg note">'+esc(m.label||'…')+'</div>';return}
+    if(m.pending)h+='<div class="msg assistant" id="pending" aria-live="polite">'+(m.content?md(splitReply(m.content).text):'<span class="dots">Thinking</span>')+'</div>';
+    else if(m.role==='user')h+='<div class="msg user">'+esc(m.content)+'<button class="medit" data-act="editmsg" data-i="'+idx+'" aria-label="Edit message">Edit</button></div>';
+    else{const r=splitReply(m.content);h+='<div class="msg assistant">'+md(r.text)+'</div>'+actsHtml(isNight()?r.acts.filter(a=>!MEDIA[a.k]):r.acts)}});
+  if(!s.messages.length)h+='<div class="empty">'+(ask?'Ask anything about your own journal.<br>For example: What keeps draining me? What did I decide about the move?':'Start anywhere. One line is enough.')+'</div>';
+  if(ui.error)h+='<div class="err">'+esc(ui.error)+' <button class="btn small" data-act="retry">Retry</button></div>';
+  if(ui.analyzing)h+='<div class="msg note"><span class="dots">Reading your entry</span></div>';
+  else if(!ask&&s.analyzedAt&&s.analyzedCount===userCount(s))h+=recapHtml(s,false);
+  $('#main').innerHTML=h;
+  const hasUser=userCount(s)>0;
+  $('#composer').innerHTML=(hasUser&&!ask&&llmReady()?'<div class="chips">'+(s.messages.filter(m=>m.hidden&&m.label==='Went deeper').length<2&&!isNight()?'<button class="btn small" data-act="deeper"'+(ui.busy?' disabled':'')+'>Go deeper</button>':'')+(canAdvise(s)?'<button class="btn small" data-act="advise"'+(ui.busy?' disabled':'')+'>What should I do?</button>':'')+'<button class="btn small primary" data-act="done"'+(ui.busy||ui.analyzing?' disabled':'')+'>Done</button></div>':'')+
+  '<div class="in"><textarea id="input" rows="1" placeholder="'+(ask?'Ask your journal…':hasUser?'Reply, or add to this entry…':'Write…')+'" aria-label="'+(ask?'Question':'Add to this entry')+'"></textarea>'+micBtn()+camBtn()+(ui.busy?'<button class="btn send" data-act="stop" aria-label="Stop">'+svg(IC.stop)+'</button>':'<button class="btn primary send" data-act="send" aria-label="'+(!ask&&s.date<ymd()?'Add to this entry':'Send')+'">'+svg(IC.send)+'</button>')+'</div>'}
+function autosize(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,window.innerHeight*.38)+'px'}
+
+function viewTasks(){const today=ymd();const all=live(data.tasks);const open=all.filter(t=>!t.done);const done=all.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));const by=(a,b)=>(a.due+(a.time||'99'))<(b.due+(b.time||'99'))?-1:1;
+  const focus=open.filter(t=>t.focus).sort(by);
+  const rest=open.filter(t=>!t.focus);
+  const groups=[['Focus',focus],['Earlier',rest.filter(t=>t.due&&t.due<today).sort(by)],['Today',rest.filter(t=>t.due===today).sort(by)],['Upcoming',rest.filter(t=>t.due>today).sort(by)],['Someday',rest.filter(t=>!t.due)]];
+  const doneWeek=done.filter(t=>(t.doneAt||0)>Date.now()-7*864e5).length;
+  return '<h1>Tasks</h1><p class="sub">'+(open.length?open.length+' open':'Nothing open')+(doneWeek?' · '+doneWeek+' done this week':'')+'</p>'+
+  '<form class="addrow" data-form="addtask"><input type="text" name="text" placeholder="Add a task… “call the bank tomorrow”" autocomplete="off" aria-label="New task"><button class="btn primary">Add</button></form>'+
+  (open.length?groups.filter(g=>g[1].length).map(g=>'<div class="tgroup"><div class="dayh"><span>'+g[0]+'</span><span class="hint" style="margin:0;font-weight:400">'+g[1].length+'</span></div><div class="card tcard">'+g[1].map(t=>taskRow(t,today)).join('')+'</div></div>').join(''):'<div class="empty">Nothing on your list.<br>Things you say you will do in an entry land here.</div>')+
+  (done.length?'<div class="row" style="justify-content:center;margin-top:16px"><button class="btn small" data-act="showdone">'+(ui.showDone?'Hide':'Show')+' done ('+done.length+')</button></div>'+(ui.showDone?'<div class="card tcard" style="margin-top:10px">'+done.slice(0,100).map(t=>taskRow(t,today)).join('')+'</div>':''):'')}
+
+function viewMemory(){const m=live(data.memories).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const savedRecs=live(data.recs).filter(r=>r.saved).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  return '<h1>Memory</h1><p class="sub">What Inkling keeps in mind in every conversation. Entries add to this; you can edit or remove anything.</p>'+
+  '<form class="addrow" data-form="addmem"><input type="text" name="text" placeholder="Remember that…" autocomplete="off" aria-label="New memory"><button class="btn primary">Add</button></form>'+
+  (m.length?'<div style="margin-top:10px">'+m.map(x=>'<div class="task"><button class="body" data-act="editmem" data-id="'+x.id+'">'+esc(x.text)+(x.source?'<span class="due">from your journal</span>':'')+'</button></div>').join('')+'</div>':'<div class="empty">Nothing remembered yet.</div>')+
+  (savedRecs.length?'<h2>Saved for you</h2><div class="card">'+savedRecs.slice(0,25).map(recRow).join('')+'</div>':'')+
+  tasteHtml()}
+function tasteHtml(){const v=live(data.recs).filter(r=>r.vote).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(!v.length)return '';return '<h2>Your taste</h2><p class="hint" style="margin:0 0 6px">From your thumbs. New recommendations lean on this.</p>'+v.slice(0,30).map(recRow).join('')}
+
+function insightData(){const js=journals();const today=ymd();const by={};for(const s of js)if(s.mood){(by[s.date]=by[s.date]||[]).push(s.mood)}
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const days=[];for(let i=29;i>=0;i--){const d=addDays(today,-i);days.push({d,v:by[d]?avg(by[d]):null})}
+  const range=(a,b)=>avg(days.slice(a,b).filter(x=>x.v!=null).map(x=>x.v));
+  const count=(key)=>{const c={};for(const s of js)if(s.date>=addDays(today,-30))for(const t of s[key])c[t]=(c[t]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6)};
+  const tm={};for(const s of js)if(s.mood)for(const t of s.topics)(tm[t]=tm[t]||[]).push(s.mood);
+  const topicMood=Object.entries(tm).filter(e=>e[1].length>=2).map(e=>[e[0],avg(e[1]),e[1].length]).sort((a,b)=>b[1]-a[1]);
+  const wd=[[],[],[],[],[],[],[]];for(const s of js)if(s.mood)wd[parseYmd(s.date).getDay()].push(s.mood);
+  const tasks=live(data.tasks);
+  return{js,days,last7:range(23,30),prev7:range(16,23),mdays:monthDays(),emotions:count('emotions'),topics:count('topics'),topicMood,weekday:wd.map(avg),
+    doneWeek:tasks.filter(t=>t.done&&(t.doneAt||0)>Date.now()-7*864e5).length,overdue:tasks.filter(t=>!t.done&&t.due&&t.due<today).length}}
+const MOODC=['','#e0654a','#f0a35e','#e9c867','#8fcf8a','#2fa37f'];
+function chart(days){const W=320,H=130,px=10,py=14;const x=i=>px+i*(W-2*px)/(days.length-1),y=v=>H-py-(v-1)*(H-2*py)/4;let path='',area='',dots='',pen=false,lastX=0;
+  days.forEach((p,i)=>{if(p.v==null){if(pen)area+='L'+lastX.toFixed(1)+' '+(H-py)+' Z ';pen=false;return}const X=x(i),Y=y(p.v);if(!pen){path+='M';area+='M'+X.toFixed(1)+' '+(H-py)+' L'}else{path+='L';area+='L'}path+=X.toFixed(1)+' '+Y.toFixed(1)+' ';area+=X.toFixed(1)+' '+Y.toFixed(1)+' ';pen=true;lastX=X;
+    dots+='<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="4" fill="'+MOODC[Math.round(p.v)]+'" stroke="var(--card)" stroke-width="1.5"><title>'+esc(fmtDay(p.d))+': '+p.v.toFixed(1)+'</title></circle>'});
+  if(pen)area+='L'+lastX.toFixed(1)+' '+(H-py)+' Z';
+  const grid=[1,3,5].map(v=>'<line x1="'+px+'" x2="'+(W-px)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>').join('');
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mood over the last 30 days"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa37f" stop-opacity=".28"/><stop offset="1" stop-color="#f0a35e" stop-opacity=".04"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#mg)"/><path d="'+path+'" fill="none" stroke="var(--muted)" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg><div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted)"><span>'+esc(fmtDay(days[0].d))+'</span><span>Today</span></div>'}
+
+function calendarHtml(){
+  const ym=ui.calMonth||ymd().slice(0,7);const[yy,mm]=ym.split('-').map(Number);
+  const first=new Date(yy,mm-1,1);const lastDay=new Date(yy,mm,0).getDate();const pad=first.getDay();
+  const label=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const byDay={};for(const s of journals())if(s.date.startsWith(ym)){(byDay[s.date]=byDay[s.date]||[]).push(s)}
+  const today=ymd();let cells='';
+  for(let i=0;i<pad;i++)cells+='<div></div>';
+  for(let d=1;d<=lastDay;d++){
+    const key=ym+'-'+String(d).padStart(2,'0');const list=byDay[key]||[];
+    const ms=list.filter(x=>x.mood).map(x=>x.mood);const avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):0;
+    cells+=list.length?'<button class="calcell has'+(key===today?' today':'')+'" data-act="filtertag" data-tag="'+key+'" aria-label="'+key+', '+list.length+' entries"><span>'+d+'</span><i class="pip '+(avg?'m'+avg:'')+'"></i></button>'
+      :'<div class="calcell'+(key===today?' today':'')+'"><span>'+d+'</span></div>';
+  }
+  return '<h2>Calendar</h2><div class="card"><div class="calhead"><button class="btn small" data-act="calshift" data-d="-1" aria-label="Previous month">‹</button><b>'+esc(label)+'</b><button class="btn small" data-act="calshift" data-d="1" aria-label="Next month">›</button></div><div class="calgrid">'+['S','M','T','W','T','F','S'].map(x=>'<div class="caldow">'+x+'</div>').join('')+cells+'</div></div>';
+}
+
+/* ---------- connections: what travels with what ---------- */
+function connData(){const from=addDays(ymd(),-90);const es=journals().filter(s=>s.analyzedAt&&s.date>=from).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0));
+  const n={},mood={},pair={},next={};const ms=es.filter(s=>s.mood).map(s=>s.mood);const avg=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null;
+  const toks=s=>[...new Set([...s.topics.map(t=>'t:'+t),...s.emotions.map(t=>'e:'+t),...(s.people||[]).map(p=>'p:'+p)])];
+  es.forEach((s,i)=>{const ks=toks(s);const nx=es[i+1];
+    for(const k of ks){n[k]=(n[k]||0)+1;if(s.mood)(mood[k]=mood[k]||[]).push(s.mood);if(nx&&nx.mood&&nx.date>s.date&&nx.date<=addDays(s.date,2))(next[k]=next[k]||[]).push(nx.mood)}
+    for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){const key=ks[a]<ks[b]?ks[a]+'|'+ks[b]:ks[b]+'|'+ks[a];pair[key]=(pair[key]||0)+1}});
+  const pc=(a,b)=>pair[a<b?a+'|'+b:b+'|'+a]||0;const mean=a=>a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  return{N:es.length,n,mood,pair,next,avg,pc,mean}}
+const kName=k=>k[0]==='p'?k.slice(2):'\u201c'+k.slice(2)+'\u201d';
+function connFacts(D){const out=[];if(D.N<3)return out;const keys=Object.keys(D.n);const f=v=>v.toFixed(1);
+  if(D.avg!=null&&D.N>=4){const m=keys.filter(k=>k[0]==='t'&&D.mood[k]&&D.mood[k].length>=2).map(k=>[k,D.mean(D.mood[k])]).sort((a,b)=>b[1]-a[1]);
+    if(m.length){const hi=m[0],lo=m[m.length-1];if(hi[1]-D.avg>=.5)out.push('Your mood runs higher in entries about '+kName(hi[0])+' ('+f(hi[1])+' against '+f(D.avg)+' overall).');
+      if(D.avg-lo[1]>=.5&&lo[0]!==hi[0])out.push('Entries about '+kName(lo[0])+' run lower ('+f(lo[1])+' against '+f(D.avg)+' overall).')}}
+  const rules=[];for(const a of keys){if(a[0]!=='t'||D.n[a]<3)continue;for(const b of keys){if(a===b||(b[0]!=='e'&&a>b))continue;if(b[0]==='p')continue;const ab=D.pc(a,b);if(ab<3)continue;const conf=ab/D.n[a];const share=D.n[b]/D.N;if(conf<.6||share>.8||conf/share<1.25)continue;rules.push({a,b,ab,conf,score:conf/share*ab})}}
+  rules.sort((x,y)=>y.score-x.score);const used=new Set();
+  for(const r of rules){if(out.length>=4)break;if(used.has(r.a))continue;used.add(r.a);const of=' ('+r.ab+' of '+D.n[r.a]+' entries).';
+    out.push(r.b[0]==='e'?'When you write about '+kName(r.a)+', you often feel '+r.b.slice(2)+of:kName(r.a)+' and '+kName(r.b)+' tend to show up together'+of)}
+  if(D.avg!=null&&out.length<4){const l=keys.filter(k=>k[0]==='t'&&D.next[k]&&D.next[k].length>=3).map(k=>[k,D.mean(D.next[k])-D.avg]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+    if(l&&Math.abs(l[1])>=.6)out.push('The entry after you write about '+kName(l[0])+' tends to be '+(l[1]>0?'brighter':'lower')+' ('+f(l[1]+D.avg)+' against '+f(D.avg)+').')}
+  return out.slice(0,4)}
+function connNodes(D){const top=(pre,c)=>Object.keys(D.n).filter(k=>k.startsWith(pre)).sort((a,b)=>D.n[b]-D.n[a]||(a<b?-1:1)).slice(0,c);return[...top('t:',5),...top('p:',3),...top('e:',3)]}
+function netSvg(D,nodes){const W=320,H=250,cx=160,cy=112;const minE=D.N<6?1:2;const deg=k=>nodes.reduce((t,o)=>t+(o===k?0:D.pc(k,o)),0);const COL={t:'#2aa58c',e:'#f1b740',p:'#e7745a'};
+  const centre=[...nodes].sort((a,b)=>deg(b)-deg(a)||D.n[b]-D.n[a])[0];const ring=nodes.filter(k=>k!==centre);const pos={};pos[centre]=[cx,cy];
+  ring.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/ring.length;pos[k]=[cx+Math.cos(a)*116,cy+Math.sin(a)*82]});
+  const maxN=Math.max(...nodes.map(k=>D.n[k]),1);const r=k=>10+12*Math.sqrt(D.n[k]/maxN);const sel=nodes.includes(ui.node)?ui.node:null;
+  let edges=[];for(let a=0;a<nodes.length;a++)for(let b=a+1;b<nodes.length;b++){const c=D.pc(nodes[a],nodes[b]);if(c>=minE)edges.push([nodes[a],nodes[b],c])}
+  edges.sort((x,y)=>y[2]-x[2]);edges=edges.slice(0,16);const maxE=Math.max(...edges.map(e=>e[2]),1);let defs='';
+  const lines=edges.map((e,i)=>{const on=!sel||e[0]===sel||e[1]===sel;const A=pos[e[0]],B=pos[e[1]];const mx=(A[0]+B[0])/2+(cx-(A[0]+B[0])/2)*.25,my=(A[1]+B[1])/2+(cy-(A[1]+B[1])/2)*.25;
+    defs+='<linearGradient id="eg'+i+'" gradientUnits="userSpaceOnUse" x1="'+A[0].toFixed(0)+'" y1="'+A[1].toFixed(0)+'" x2="'+B[0].toFixed(0)+'" y2="'+B[1].toFixed(0)+'"><stop offset="0" stop-color="'+COL[e[0][0]]+'"/><stop offset="1" stop-color="'+COL[e[1][0]]+'"/></linearGradient>';
+    return '<path d="M'+A[0].toFixed(1)+' '+A[1].toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+B[0].toFixed(1)+' '+B[1].toFixed(1)+'" fill="none" stroke="url(#eg'+i+')" stroke-linecap="round" stroke-width="'+(1.5+4*e[2]/maxE).toFixed(1)+'" opacity="'+(on?(.35+.5*e[2]/maxE).toFixed(2):'.07')+'"/>'}).join('');
+  const dots=nodes.map(k=>{const on=!sel||k===sel||D.pc(k,sel)>=minE;const p=pos[k],rr=r(k);const lab=k.slice(2);return '<g data-act="node" data-k="'+esc(k)+'" opacity="'+(on?1:.3)+'" role="button" aria-label="'+esc(lab)+', '+D.n[k]+' entries"><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(rr+6).toFixed(1)+'" fill="'+COL[k[0]]+'" opacity="'+(k===sel?'.35':'.16')+'"/><circle class="k'+k[0]+'" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+rr.toFixed(1)+'" stroke="var(--card)" stroke-width="2"/>'+(rr>=13?'<text class="cnt" x="'+p[0].toFixed(1)+'" y="'+(p[1]+4).toFixed(1)+'">'+D.n[k]+'</text>':'')+'<text'+(k===sel?' style="font-weight:700"':'')+' x="'+p[0].toFixed(1)+'" y="'+(p[1]+rr+17).toFixed(1)+'">'+esc(lab.length>13?lab.slice(0,12)+'…':lab)+'</text></g>'}).join('');
+  return '<svg class="net" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="How your topics, feelings and people connect"><defs>'+defs+'</defs>'+lines+dots+'</svg>'}
+function connHtml(){const D=connData();if(!D.N)return '';const nodes=connNodes(D);if(nodes.length<2)return '';const facts=connFacts(D);const sel=nodes.includes(ui.node)?ui.node:null;const f=v=>v.toFixed(1);
+  let detail='<div class="hint">Bigger circles come up more. Lines join things that appear in the same entry. Tap a circle.</div>';
+  if(sel){const m=D.mean(D.mood[sel]);const co=Object.keys(D.n).filter(k=>k!==sel&&D.pc(sel,k)>0).sort((a,b)=>D.pc(sel,b)-D.pc(sel,a)).slice(0,4);
+    detail='<div style="margin-top:6px"><b>'+esc(sel.slice(2))+'</b> · '+D.n[sel]+' entr'+(D.n[sel]>1?'ies':'y')+(m!=null?' · mood '+f(m)+(D.avg!=null?' (overall '+f(D.avg)+')':''):'')+' <button class="x" data-act="filtertag" data-tag="'+esc(sel.slice(2))+'">See entries</button></div>'+(co.length?'<div class="hint">Often with: '+co.map(k=>esc(k.slice(2))+' ('+D.pc(sel,k)+')').join(', ')+'</div>':'')}
+  const ppl=Object.keys(D.n).filter(k=>k[0]==='p').sort((a,b)=>D.n[b]-D.n[a]).slice(0,5);
+  return '<h2>How things connect</h2><div class="card"><div class="legend"><span><i style="background:#2aa58c"></i>Topics</span><span><i style="background:#f1b740"></i>Feelings</span><span><i style="background:#e7745a"></i>People</span></div>'+netSvg(D,nodes)+detail+
+    (facts.length?facts.map(x=>'<div class="conn">'+esc(x)+'</div>').join(''):D.N<3?'<div class="conn hint">Patterns between them appear after a few more entries.</div>':'')+'</div>'+
+    (ppl.length?'<h2>Key people</h2><div class="card">'+ppl.map(k=>{const co=Object.keys(D.n).filter(o=>o[0]==='t'&&D.pc(k,o)>0).sort((a,b)=>D.pc(k,b)-D.pc(k,a))[0];
+      return '<div class="task"><button class="body" data-act="filtertag" data-tag="'+esc(k.slice(2))+'">'+esc(k.slice(2))+'<span class="due">'+D.n[k]+' entr'+(D.n[k]>1?'ies':'y')+(co?' · mostly around '+esc(co.slice(2)):'')+'</span></button></div>'}).join('')+'</div>':'')}
+function worriesHtml(){const all=live(data.worries);if(!all.length)return '';const t=tally();const open=all.filter(w=>!w.outcome).sort((a,b)=>(a.checkDate||'')<(b.checkDate||'')?-1:1);
+  return '<h2>Worries</h2><div class="card">'+(t.n?'<div><b>'+t.no+' of '+t.n+'</b> things you worried about did not happen.</div>':'<div class="hint" style="margin:0">Your tally starts when the first prediction comes due.</div>')+
+  open.map(w=>'<div class="task"><span class="body">'+esc(w.prediction||w.text)+'<span class="due">'+(w.solvable?'Step planned':'Parked')+' · check '+esc(fmtDay(w.checkDate))+'</span></span><button class="x" data-act="worrydrop" data-id="'+w.id+'">Let go</button></div>').join('')+'</div>'}
+function viewInsights(){const I=insightData();const f=v=>v==null?'–':v.toFixed(1);
+  if(!I.js.length)return '<h1>Insights</h1>'+(worriesHtml()||'<div class="empty">Insights appear after your first few entries.</div>');
+  const delta=I.last7!=null&&I.prev7!=null?I.last7-I.prev7:null;
+  const bars=(list)=>{const max=Math.max(...list.map(e=>e[1]),1);return list.map(e=>'<div class="bar"><button data-act="filtertag" data-tag="'+esc(e[0])+'">'+esc(e[0])+'</button><i><u style="width:'+(e[1]/max*100)+'%"></u></i><span>'+e[1]+'</span></div>').join('')};
+  const facts=[];if(delta!=null&&Math.abs(delta)>=.3)facts.push('Your mood this week is '+(delta>0?'up':'down')+' '+Math.abs(delta).toFixed(1)+' against last week.');
+  if(I.topicMood.length>=2){const hi=I.topicMood[0],lo=I.topicMood[I.topicMood.length-1];if(hi[1]-lo[1]>=.5){facts.push('Entries about “'+hi[0]+'” run highest ('+hi[1].toFixed(1)+' across '+hi[2]+' entries).');facts.push('Entries about “'+lo[0]+'” run lowest ('+lo[1].toFixed(1)+' across '+lo[2]+' entries).')}}
+  const wn=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];const wv=I.weekday.map((v,i)=>[i,v]).filter(e=>e[1]!=null);
+  if(wv.length>=4){wv.sort((a,b)=>a[1]-b[1]);if(wv[wv.length-1][1]-wv[0][1]>=.8)facts.push(wn[wv[0][0]]+' tend to be your lowest days, '+wn[wv[wv.length-1][0]]+' your best.')}
+  if(I.doneWeek)facts.push('You finished '+I.doneWeek+' task'+(I.doneWeek>1?'s':'')+' in the last 7 days.');
+  const rep=live(data.reports).sort((a,b)=>b.createdAt-a.createdAt)[0];
+  return '<h1>Insights</h1><p class="sub">Last 30 days</p><div class="stats"><div class="stat"><b>'+I.mdays+'</b><span>days written this month</span></div><div class="stat"><b>'+f(I.last7)+'</b><span>mood, 7 days'+(delta!=null?' ('+(delta>=0?'+':'')+delta.toFixed(1)+')':'')+'</span></div><div class="stat"><b>'+I.js.length+'</b><span>entries</span></div></div>'+
+  '<h2>Mood</h2><div class="card">'+(I.days.some(d=>d.v!=null)?chart(I.days):'<div class="hint">No mood recorded yet. Tap a mood on an entry, or close an entry with Done.</div>')+'</div>'+
+  calendarHtml()+
+  (facts.length?'<h2>Noticed</h2><div class="card">'+facts.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>':'')+
+  (I.topics.length||I.emotions.length?'<h2>Top topics &amp; feelings</h2><div class="card">'+(I.topics.length?'<div class="hint" style="margin:0 0 6px">Topics (tap to filter)</div>'+bars(I.topics):'')+(I.emotions.length?'<div class="hint" style="margin:12px 0 6px">Feelings (tap to filter)</div>'+bars(I.emotions):'')+'</div>':'')+
+  connHtml()+
+  worriesHtml()+
+  '<h2>Patterns and what to do</h2>'+(ui.error?'<div class="err">'+esc(ui.error)+'</div>':'')+
+  (rep?'<div class="card report">'+md(rep.text)+'<div class="hint">'+new Date(rep.createdAt).toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · from '+(rep.entries||0)+' entries</div></div>':'')+
+  '<button class="btn '+(rep?'':'primary')+'" data-act="report"'+(ui.reporting?' disabled':'')+'>'+(ui.reporting?'Thinking…':rep?'Refresh review':'Review my last 30 days')+'</button>'}
+
+function viewSettings(){const opt=(o,v)=>Object.entries(o).map(([k,l])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(typeof l==='string'?l:l.label)+'</option>').join('');
+  const tierName={quick:'fast tier',default:'balanced tier',complex:'deep tier'};
+  const worryHours={'':'Off','16':'4:00 PM','17':'5:00 PM','18':'6:00 PM','19':'7:00 PM','20':'8:00 PM'};
+  const you='<h2>You</h2><label for="s-name">Your name (optional)</label><input type="text" id="s-name" data-cfg="name" value="'+esc(cfg.name)+'" autocomplete="off">'+
+  '<label for="s-theme">Appearance</label><select id="s-theme" data-cfg="theme">'+opt({light:'Light',dark:'Dark',auto:'Match my phone'},cfg.theme)+'</select>'+
+  '<label for="s-lift">Bottom bar position</label><select id="s-lift" data-cfg="lift">'+opt({'0':'Normal','24':'Raised (if something covers it)','44':'Raised more'},String(cfg.lift||'0'))+'</select>'+
+  '<label for="s-style">How should it talk to you?</label><select id="s-style" data-cfg="style">'+opt({direct:'Direct — say it plainly',gentle:'Gentle — warm and patient',coach:'Coach — challenge me'},cfg.style)+'</select>'+
+  '<label for="s-wh">Daily worry time (optional)</label><select id="s-wh" data-cfg="worryHour">'+opt(worryHours,String(cfg.worryHour||''))+'</select>';
+  const dataSec='<h2>Your data</h2><div class="row"><button class="btn small" data-act="export" data-fmt="json">Export JSON</button><button class="btn small" data-act="export" data-fmt="md">Export Markdown</button><button class="btn small" data-act="export" data-fmt="csv">Export CSV</button><button class="btn small" data-act="import">Import JSON</button></div><input type="file" id="file" accept="application/json,.json" hidden>'+
+  '<p class="hint">'+data.sessions.filter(visible).length+' entries · '+live(data.tasks).length+' tasks · '+live(data.memories).length+' memories'+(!CLAUDE&&!fb.enabled&&cfg.lastBackup?' · last backup '+new Date(cfg.lastBackup).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'')+'</p>'+
+  '<div class="row" style="margin-top:14px"><button class="btn small danger" data-act="wipe">Erase everything</button></div>'+
+  '<p class="hint" style="margin-top:24px">Inkling is open source (MIT). It is a journal, not a medical or mental health service.</p>';
+  if(CLAUDE)return '<h1>Settings</h1><p class="sub" id="cloudmsg">'+esc(cloud.label())+'</p>'+you+
+    '<h2>Replies</h2><label for="s-depth">Which Claude answers your entries?</label><select id="s-depth" data-cfg="depth">'+opt({quick:'Fast — instant, lighter (Haiku class)',default:'Balanced — recommended (Sonnet class)',complex:'Deep — slower, most thoughtful (Opus class)'},cfg.depth)+'</select>'+
+    '<p class="hint">The 30-day review always uses the deep tier. Replies use your own Claude usage.'+(ui.lastTier?' Last reply came from the '+(tierName[ui.lastTier]||esc(ui.lastTier))+'.':'')+'</p>'+
+    '<p class="hint">What you write is sent to Claude to get a reply and saved under your Claude account, where other people who open this page cannot read it.</p>'+dataSec;
+  const modelList=ui.models.length?ui.models:(cfg.provider==='gemini'?GEMINI_PRESETS:[]);
+  const usage=usageLabel();
+  const acctSec=fb.enabled?'<h2>Private account</h2><div class="card"><div id="cloudmsg" style="font-size:14px">'+esc(fbLabel())+'</div><div class="row" style="margin-top:10px"><button class="btn small" data-act="hide">Hide screen</button><button class="btn small danger" data-act="signout">Sign out</button></div></div>':'';
+  const supaSec=fb.enabled?'':'<h2>Sync (optional, Supabase free tier)</h2><label for="s-su">Project URL</label><input type="url" id="s-su" data-cfg="supaUrl" value="'+esc(cfg.supaUrl)+'" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="off">'+
+  '<label for="s-sk">Anon / publishable key</label><input type="password" id="s-sk" data-cfg="supaKey" value="'+esc(cfg.supaKey)+'" autocomplete="off">'+
+  '<label for="s-sv">Vault name (same on every device)</label><input type="text" id="s-sv" data-cfg="vault" value="'+esc(cfg.vault)+'" placeholder="e.g. a long random phrase" autocomplete="off" autocapitalize="off">'+
+  '<div class="row" style="margin-top:10px"><button class="btn small" data-act="sync">Sync now</button><span class="hint" id="syncmsg" style="margin:0">'+esc(ui.syncMsg)+'</span></div>'+
+  '<details><summary>One-time Supabase setup</summary><p class="hint">Create a free project, open SQL Editor, run this once, then paste the project URL and anon key above.</p><pre id="sql">create table if not exists inkling (\n  vault text primary key,\n  data jsonb not null,\n  updated_at timestamptz default now()\n);\nalter table inkling enable row level security;\ncreate policy "inkling anon access" on inkling\n  for all to anon using (true) with check (true);</pre><button class="btn small" data-act="copysql">Copy SQL</button><p class="hint">Anyone who has both your project URL and anon key can read this table. Keep them to yourself and use the project only for Inkling.</p></details>';
+  return '<h1>Settings</h1><p class="sub">'+(fb.enabled?'Locked to your Google account. Your API key stays only on this device.':'Everything stays on this device unless you turn on sync.')+'</p>'+acctSec+you+
+  '<h2>LLM</h2><label for="s-provider">Provider</label><select id="s-provider" data-cfg="provider">'+opt(PROVIDERS,cfg.provider)+'</select>'+
+  '<label for="s-base">Base URL</label><input type="url" id="s-base" data-cfg="baseUrl" value="'+esc(cfg.baseUrl)+'" placeholder="https://…/v1" autocomplete="off" autocapitalize="off">'+
+  '<label for="s-key">API key</label><input type="password" id="s-key" data-cfg="apiKey" value="'+esc(cfg.apiKey)+'" autocomplete="off" placeholder="'+(cfg.provider==='ollama'?'Not needed for Ollama':cfg.provider==='gemini'?'Paste your Gemini API key (AIza…)':'Paste your key')+'">'+
+  '<label for="s-model">Daily model</label><input type="text" id="s-model" data-cfg="model" value="'+esc(cfg.model)+'" list="models" placeholder="Type a model name or load the list" autocomplete="off" autocapitalize="off"><datalist id="models">'+modelList.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
+  '<label for="s-deep">Deep model (optional — for 30-day reviews &amp; Untangle)</label><input type="text" id="s-deep" data-cfg="deepModel" value="'+esc(cfg.deepModel||'')+'" list="models" placeholder="'+(cfg.provider==='gemini'?'e.g. gemini-2.5-pro (blank = same as daily)':'Leave blank to use daily model')+'" autocomplete="off" autocapitalize="off">'+
+  (cfg.provider==='gemini'?'<label class="chkrow"><input type="checkbox" id="s-ground" data-cfg-bool="grounding"'+(cfg.grounding?' checked':'')+'><span>Search grounding for verified links &amp; recommendations</span></label>':'')+
+  '<div class="row" style="margin-top:10px"><button class="btn small" data-act="models">Load models</button><button class="btn small" data-act="test">Test connection</button><span class="hint" id="testmsg" style="margin:0">'+esc(ui.testMsg||'')+'</span></div>'+
+  (usage?'<p class="hint">'+esc(usage)+'</p>':'')+
+  '<p class="hint">Your key is stored only in this browser and sent only to the provider above. It is never included in exports or sync.</p>'+
+  supaSec+dataSec}
+
+/* ---------- export / import ---------- */
+async function exportData(fmt){const stamp=ymd();const now=new Date();const clock=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';const day=t=>t?ymd(t):'';
+  const ss=data.sessions.filter(visible).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.createdAt||0)-(b.createdAt||0));
+  const recsOf=s=>live(data.recs).filter(r=>r.sid===s.id);const vote=r=>r.vote===1?' [liked]':r.vote===-1?' [not for me]':'';
+  const tasksOf=s=>live(data.tasks).filter(t=>t.source===s.id);const tasks=live(data.tasks),worries=live(data.worries),mems=live(data.memories),reps=live(data.reports).sort((a,b)=>a.createdAt-b.createdAt);
+  const outcome={no:'did not happen',partly:'partly happened',yes:'happened',dropped:'let go'};
+  if(fmt==='json'){const out={app:'Inkling',format:2,exportedAt:now.toISOString(),range:{from:ss[0]?ss[0].date:null,to:ss.length?ss[ss.length-1].date:null},counts:{entries:ss.length,tasks:tasks.length,memories:mems.length,recommendations:live(data.recs).length,worries:worries.length,reviews:reps.length},...strip(data)};
+    const ok=await deliver('inkling-backup-'+stamp+'.json',JSON.stringify(out,null,2),'application/json');if(ok){cfg.lastBackup=Date.now();saveCfg();if(!cur())render()}return}
+  if(fmt==='md'){const L=[];L.push('# Inkling journal','','Exported '+stamp+' at '+clock(now)+'. '+ss.length+' entr'+(ss.length===1?'y':'ies')+(ss.length?' from '+ss[0].date+' to '+ss[ss.length-1].date:'')+', '+tasks.length+' tasks, '+mems.length+' memories, '+worries.length+' worries.','');
+    let last='';for(const s of ss){if(s.date!==last){last=s.date;const d=parseYmd(s.date);L.push('## '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+' '+d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear()+' ('+s.date+')','')}
+      const mine=userCount(s)>0;L.push('### '+[clock(s.createdAt),KINDS[s.kind],s.title||(mine?'':'Mood check-in')].filter(Boolean).join(' · '),'');
+      const meta=[];if(s.mood)meta.push('- Mood: '+s.mood+'/5 ('+MOODS[s.mood]+(s.moodSource==='ai'?', estimated':', set by me')+')');if(s.emotions.length)meta.push('- Feelings: '+s.emotions.join(', '));if(s.topics.length)meta.push('- Topics: '+s.topics.join(', '));if((s.people||[]).length)meta.push('- People: '+s.people.join(', '));
+      if(meta.length)L.push(...meta,'');if(s.summary)L.push('> '+s.summary,'');
+      for(const m of s.messages){if(m.hidden)L.push('*('+(m.label||'prompted')+')*','');else L.push(m.role==='user'?'**Me:** '+m.content:'**Inkling:** '+plainReply(m.content),'')}
+      const a=s.added||{};if(a.noticed)L.push('Noticed: '+a.noticed,'');const ts=tasksOf(s);if(ts.length)L.push('Tasks from this entry:',...ts.map(t=>'- ['+(t.done?'x':' ')+'] '+t.text+(t.due?' (due '+t.due+')':'')),'');
+      const st=(a.steps||[]).filter(x=>!x.added);if(st.length)L.push('Suggested steps not taken up:',...st.map(x=>'- '+x.text),'');
+      const rs=recsOf(s);if(rs.length)L.push('Recommendations:',...rs.map(r=>'- '+REC[r.type]+': '+r.title+(r.by&&r.type!=='do'?' ('+r.by+')':'')+(r.why?'. '+r.why:'')+(r.url?' '+r.url:'')+vote(r)),'')}
+    L.push('# Tasks','',...(tasks.length?tasks.map(t=>'- ['+(t.done?'x':' ')+'] '+t.text+(t.due?' (due '+t.due+(t.time?' '+t.time:'')+')':'')+(t.repeat&&REPEAT[t.repeat]?' ('+REPEAT[t.repeat].toLowerCase()+')':'')+(t.done&&t.doneAt?' (done '+day(t.doneAt)+')':'')):['None.']),'');
+    L.push('# Worries','');if(worries.length){const t=tally();if(t.n)L.push(t.no+' of '+t.n+' checked predictions did not happen.','');L.push(...worries.map(w=>'- '+day(w.createdAt)+': '+w.text+(w.prediction?'. Predicted: '+w.prediction:'')+'. '+(w.outcome?'Outcome: '+(outcome[w.outcome]||w.outcome)+(w.closedAt?' ('+day(w.closedAt)+')':''):'Check on '+w.checkDate)+'.'),'')}else L.push('None.','');
+    L.push('# Memory','',...(mems.length?mems.map(x=>'- '+x.text):['None.']),'');
+    const liked=live(data.recs).filter(r=>r.vote);if(liked.length)L.push('# Taste','',...liked.map(r=>'- '+REC[r.type]+': '+r.title+(r.by&&r.type!=='do'?' ('+r.by+')':'')+vote(r)),'');
+    for(const r of reps)L.push('# Review of '+day(r.createdAt)+' ('+(r.entries||0)+' entries)','',r.text,'');
+    return deliver('inkling-journal-'+stamp+'.md',L.join('\n'),'text/markdown')}
+  const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['date','time','type','mood','mood_source','feelings','topics','people','title','summary','my_words','journal_replies','noticed','tasks_from_entry','recommendations']].concat(ss.map(s=>[s.date,clock(s.createdAt),KINDS[s.kind],s.mood||'',s.mood?(s.moodSource==='ai'?'estimated':'me'):'',s.emotions.join('; '),s.topics.join('; '),(s.people||[]).join('; '),s.title,s.summary,
+    s.messages.filter(m=>m.role==='user'&&!m.hidden).map(m=>m.content).join('\n\n'),s.messages.filter(m=>m.role==='assistant').map(m=>plainReply(m.content)).join('\n\n'),(s.added&&s.added.noticed)||'',tasksOf(s).map(t=>t.text+(t.done?' (done)':'')).join('; '),recsOf(s).map(r=>REC[r.type]+': '+r.title+vote(r)).join('; ')]));
+  return deliver('inkling-entries-'+stamp+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}
+async function importFile(file){try{const j=JSON.parse(await file.text());if(!j||typeof j!=='object'||!['sessions','tasks','memories'].some(k=>Array.isArray(j[k])))throw new Error('not an Inkling export');
+    data=merge(normalize(j),data);save();render();toast('Imported and merged.')}catch(e){toast('Could not import: '+(e.message||'invalid file'))}}
+
+/* ---------- events ---------- */
+const actions={
+  async signin(){if(!fb.bridge)return;fb.authError='';render();
+    try{await fb.bridge.signIn()}catch(e){const code=e&&e.code||'';
+      if(['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request','auth/unauthorized-domain'].includes(code))fb.popupFallback=true;
+      fb.authError=e&&e.message?e.message:'Could not sign in.';render()}},
+  async signout(){if(!fb.bridge)return;await fb.bridge.signOut();toast('Signed out.')},
+  hide(){$('#curtain').classList.add('on')},
+  unhide(){$('#curtain').classList.remove('on')},
+  tab(el){ui.tab=el.dataset.tab;ui.error='';render();$('#main').scrollTop=0},
+  new(el){voice.on&&voice.stop();startSession(el.dataset.kind)},
+  newtpl(el){voice.on&&voice.stop();startSession('custom',el.dataset.id)},
+  addtpl(){openSheet('<form data-form="savetpl"><h4>New guided entry</h4><p class="hint">Create a reusable check-in template.</p><label>Name</label><input type="text" name="name" placeholder="e.g. Therapy prep, Dream log" autofocus required><label>Opening prompt</label><textarea name="open" rows="2" placeholder="What question should open this entry?" required></textarea><label>How should Inkling respond? (optional)</label><textarea name="how" rows="2" placeholder="e.g. Help me spot recurring themes without rushing to fix them."></textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save guide</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  open(el){ui.sid=el.dataset.id;ui.tab='journal';ui.error='';render();scrollEnd()},
+  back(){voice.on&&voice.stop();leaveSession()},
+  photo(){$('#photo-in').click()},
+  send(){const t=$('#input');const v=t?t.value.trim():'';if(!v)return;if(ui.busy){toast('Still finishing the last reply.');return}voice.on&&voice.stop();t.value='';
+    if(!cur()){let s=moodOnly();if(!s)s=newSession('journal',ui.prompt?ui.prompt.text:'');else{if(ui.prompt)s.messages.push({role:'assistant',content:ui.prompt.text,t:Date.now()})}ui.prompt=null;ui.recap=null;ui.sid=s.id}
+    send(v)},
+  stop(){if(ui.ctl)ui.ctl.abort()},
+  mic(){voice.toggle()},
+  deeper(){send('',{label:'Went deeper',text:'Go deeper. Ask me one question that gets at what is underneath what I have written so far. Do not repeat a question you already asked.'})},
+  advise(){const s=cur();if(!s||!canAdvise(s)){toast('Write a bit more first.');return}send('',{label:'Asked what to do',text:'Tell me what you think I should do. Be specific: give me a clear recommendation, the first concrete step, and one thing to stop doing if relevant.'})},
+  async done(){const s=cur();if(!s)return;voice.on&&voice.stop();if(needsAnalysis(s))await analyze(s,false);if(ui.sid!==s.id)return;if(needsAnalysis(s))return;if(s.analyzedAt)ui.recap=s.id;ui.sid=null;ui.error='';ui.tab='journal';save();render();$('#main').scrollTop=0;toast('Saved')},
+  retry(){const s=cur();if(!s)return;ui.error='';const last=s.messages[s.messages.length-1];if(last&&last.role==='user')reply(s);else{render();actions.done()}},
+  editdate(){const s=cur();if(!s)return;openSheet('<form data-form="savedate"><h4>Entry date</h4><label for="ed-date">Date</label><input type="date" id="ed-date" name="date" value="'+esc(s.date)+'" autofocus><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  editmsg(el){const s=cur();if(!s)return;const i=+el.dataset.i;const m=s.messages[i];if(!m||m.role!=='user')return;
+    openSheet('<form data-form="savemsg" data-i="'+i+'"><h4>Edit message</h4><textarea name="text" rows="5" autofocus>'+esc(m.content)+'</textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="delmsg" data-i="'+i+'">Delete</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  delmsg(el){const s=cur();if(!s)return;const i=+el.dataset.i;if(s.messages[i]&&s.messages[i].role==='user'){s.messages.splice(i,1);touch(s);save()}closeSheet();render()},
+  mood(el){let s=cur();const n=+el.dataset.n;const home=!s;if(home){s=moodOnly()||newSession('journal')}
+    if(s.mood===n&&s.moodSource==='me'){s.mood=null;s.moodSource=null}else{s.mood=n;s.moodSource='me'}touch(s);if(home)dropEmpty(s);save();render();if(home&&s.mood)toast(MOODS[n]+'. Noted.')},
+  undoadd(el){const r=data[el.dataset.kind].find(x=>x.id===el.dataset.id);if(r){r.deleted=true;touch(r);save();render()}},
+  reviewnow(){ui.tab='insights';render();makeReport()},
+  node(el){ui.node=ui.node===el.dataset.k?null:el.dataset.k;render()},
+  filtertag(el){ui.q=el.dataset.tag||'';ui.sid=null;ui.tab='journal';render();const q=$('#q');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})},
+  calshift(el){const[yy,mm]=(ui.calMonth||ymd().slice(0,7)).split('-').map(Number);const d=new Date(yy,mm-1+(+el.dataset.d),1);ui.calMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()},
+  prompt(){ui.prompt=nextPrompt();render();const t=$('#input');if(t)t.focus()},
+  promptclear(){ui.prompt=null;render()},
+  recapclose(){ui.recap=null;render()},
+  older(){ui.span=(ui.span||30)+90;render()},
+  lookoff(){ui.lookOff=true;render()},
+  stepadd(el){const s=data.sessions.find(x=>x.id===el.dataset.id);const st=s&&s.added&&s.added.steps&&s.added.steps[+el.dataset.i];if(!st||st.added)return;const rec=touch({id:uid(),text:st.text,due:st.due||'',time:st.time||'',repeat:st.repeat||'',focus:!!st.focus,deferCount:0,done:false,createdAt:Date.now(),source:s.id});data.tasks.push(rec);st.added=true;s.added.tasks.push({id:rec.id,text:rec.text});touch(s);save();render();toast('Added to tasks.')},
+  vote(el){const r=data.recs.find(x=>x.id===el.dataset.id);if(!r)return;const v=+el.dataset.v;r.vote=r.vote===v?0:v;touch(r);save();render()},
+  recsave(el){const r=data.recs.find(x=>x.id===el.dataset.id);if(!r)return;r.saved=!r.saved;touch(r);save();render();toast(r.saved?'Saved to your shelf.':'Removed from saved.')},
+  rectried(el){const r=data.recs.find(x=>x.id===el.dataset.id);if(!r)return;r.tried=!r.tried;touch(r);save();render()},
+  worry(el){const t=el&&el.dataset&&el.dataset.text||'';if(el&&el.dataset&&el.dataset.sid){const s=data.sessions.find(x=>x.id===el.dataset.sid);if(s&&s.added){s.added.worryDone=true;touch(s);save();render()}}ui.worry={step:1,text:t};worrySheet()},
+  quicktask(el){const text=(el.dataset.text||'').trim().slice(0,300);if(!text)return;if(live(data.tasks).some(t=>!t.done&&norm(t.text)===norm(text))){toast('Already on your list.');return}data.tasks.push(touch({id:uid(),text,due:'',deferCount:0,done:false,createdAt:Date.now(),source:ui.sid||null}));save();toast('Added to tasks.')},
+  ground(){ui.ground=0;groundSheet()},
+  groundnext(){ui.ground=(ui.ground||0)+1;groundSheet()},
+  thought(){openSheet('<form data-form="thought"><h4>Check a thought</h4><p class="hint">Three short lines. It takes two minutes.</p><label>The thought that is bothering you</label><textarea name="t" rows="2" autofocus></textarea><label>What supports it? Facts only.</label><textarea name="f" rows="2"></textarea><label>What does not fit it?</label><textarea name="a" rows="2"></textarea><label>A fairer way to put it</label><textarea name="b" rows="2"></textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  worrynext(){const w=ui.worry;if(!w)return;const val=id=>{const e=$('#'+id);return e?e.value.trim():''};
+    if(w.step===1){w.text=val('w-text').slice(0,300);if(!w.text)return;w.step=2}
+    else if(w.step===2){w.prediction=val('w-pred').slice(0,300);w.checkDate=val('w-date')||addDays(ymd(),7);if(!w.prediction)return;w.step=3}
+    else if(w.step===4){w.stepText=val('w-step').slice(0,300);w.stepWhen=val('w-when');if(!w.stepText)return;worrySave()}
+    worrySheet()},
+  worryyes(){if(ui.worry){ui.worry.solvable=true;ui.worry.step=4;worrySheet()}},
+  worryno(){if(ui.worry){ui.worry.solvable=false;worrySave();worrySheet()}},
+  worryout(el){const w=data.worries.find(x=>x.id===el.dataset.id);if(!w)return;w.outcome=el.dataset.o;w.closedAt=Date.now();touch(w);save();render();const t=tally();toast(w.outcome==='no'?'That is '+t.no+' of '+t.n+' that did not happen.':w.outcome==='partly'?'Noted. Partly, and you are still here.':'Noted. It happened, and you got through it.')},
+  worrydrop(el){const w=data.worries.find(x=>x.id===el.dataset.id);if(w){w.outcome='dropped';w.closedAt=Date.now();touch(w);save();render();toast('Let go.')}},
+  steady(){openSheet('<div class="breath"><div class="orb" id="orb"></div><h4 id="breathlbl" aria-live="polite">Breathe in</h4><p class="hint" id="breathleft">One minute. Follow the circle.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-act="close">Stop</button></div></div>');
+    let n=0;const orb=()=>$('#orb'),lbl=()=>$('#breathlbl');const cycle=()=>{if(!orb())return;if(n>=6){lbl().textContent='Done.';$('#breathleft').textContent='That was one minute.';return}
+      orb().style.transitionDuration='4s';orb().classList.add('in');lbl().textContent='Breathe in';
+      ui.breathT=setTimeout(()=>{if(!orb())return;orb().style.transitionDuration='6s';orb().classList.remove('in');lbl().textContent='Breathe out';n++;ui.breathT=setTimeout(cycle,6000)},4000)};
+    ui.breathT=setTimeout(cycle,60)},
+  ics(){const f=$('#sheetbox form');if(!f)return;const t=data.tasks.find(x=>x.id===f.dataset.id);const text=f.text.value.trim();if(!t||!text)return;
+    t.text=text.slice(0,300);t.due=f.due.value||ymd();t.time=f.time.value||'09:00';t.repeat=REPEAT[f.repeat.value]?f.repeat.value:'';touch(t);save();
+    const z=x=>String(x).padStart(2,'0');const d=parseYmd(t.due);const[hh,mm]=t.time.split(':').map(Number);d.setHours(hh||0,mm||0,0,0);const e=new Date(d.getTime()+15*60000);
+    const loc=x=>x.getFullYear()+z(x.getMonth()+1)+z(x.getDate())+'T'+z(x.getHours())+z(x.getMinutes())+'00';const u=new Date();const stamp=u.getUTCFullYear()+z(u.getUTCMonth()+1)+z(u.getUTCDate())+'T'+z(u.getUTCHours())+z(u.getUTCMinutes())+z(u.getUTCSeconds())+'Z';
+    const tx=x=>String(x).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');const rr={daily:'RRULE:FREQ=DAILY',weekdays:'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',weekly:'RRULE:FREQ=WEEKLY'}[t.repeat];
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Inkling//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+t.id+'@inkling','DTSTAMP:'+stamp,'DTSTART:'+loc(d),'DTEND:'+loc(e),'SUMMARY:'+tx(t.text),...(rr?[rr]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(t.text),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+    closeSheet();render();deliver('inkling-reminder.ics',ics,'text/calendar')},
+  delsession(){openSheet('<h4>Delete this entry?</h4><p class="hint">Tasks and memories it created are kept.</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="delsessionyes">Delete</button><button class="btn" data-act="close">Cancel</button></div>')},
+  delsessionyes(){const s=cur();if(ui.ctl)ui.ctl.abort();if(s){s.deleted=true;s.messages=[];s.summary='';s.title='';touch(s);save()}ui.sid=null;closeSheet();render()},
+  close(){closeSheet()},
+  toggle(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;if(t.done){t.done=false;t.doneAt=0;touch(t)}else{completeTask(t);toast('Done.')}save();render()},
+  focus(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;
+    if(!t.focus&&live(data.tasks).filter(x=>!x.done&&x.focus).length>=3){toast('Keep at most 3 focus tasks at once.');return}
+    t.focus=!t.focus;touch(t);save();render();toast(t.focus?'Pinned to Focus.':'Unpinned.')},
+  shrink(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(t)shrinkTask(t)},
+  showdone(){ui.showDone=!ui.showDone;render()},
+  defer(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;t.due=addDays(ymd(),1);t.deferCount=(t.deferCount||0)+1;touch(t);save();render();toast('Moved to tomorrow.')},
+  setdue(el){const f=el.closest('form');if(f){f.due.value=el.dataset.d;if(!el.dataset.d)f.time.value=''}},
+  edittask(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(!t)return;openSheet('<form data-form="savetask" data-id="'+t.id+'"><label>Task</label><textarea name="text" rows="3" autofocus>'+esc(t.text)+'</textarea><label>When</label><div class="chips" style="margin-bottom:8px">'+[['Today',ymd()],['Tomorrow',addDays(ymd(),1)],['Next week',addDays(ymd(),7)],['No date','']].map(o=>'<button type="button" class="btn small" data-act="setdue" data-d="'+o[1]+'">'+o[0]+'</button>').join('')+'</div><div class="addrow"><input type="date" name="due" value="'+esc(t.due||'')+'" aria-label="Due date"><input type="time" name="time" value="'+esc(t.time||'')+'" aria-label="Time"></div><label>Repeat</label><select name="repeat">'+Object.entries(REPEAT).map(([k,l])=>'<option value="'+k+'"'+(k===(t.repeat||'')?' selected':'')+'>'+l+'</option>').join('')+'</select><div class="row" style="margin-top:14px"><button type="button" class="btn small" data-act="ics">Remind me (add to calendar)</button></div><p class="hint">A web page cannot ring your phone, so the reminder is handed to your calendar, which can.</p><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="deltask" data-id="'+t.id+'">Delete</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  deltask(el){const t=data.tasks.find(x=>x.id===el.dataset.id);if(t){t.deleted=true;touch(t);save()}closeSheet();render()},
+  editmem(el){const m=data.memories.find(x=>x.id===el.dataset.id);if(!m)return;openSheet('<form data-form="savemem" data-id="'+m.id+'"><label>Memory</label><textarea name="text" rows="4" autofocus>'+esc(m.text)+'</textarea><div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button type="button" class="btn danger" data-act="delmem" data-id="'+m.id+'">Forget</button><button type="button" class="btn" data-act="close">Cancel</button></div></form>')},
+  delmem(el){const m=data.memories.find(x=>x.id===el.dataset.id);if(m){m.deleted=true;m.text='';touch(m);save()}closeSheet();render()},
+  report(){makeReport()},
+  async models(){const say=t=>{ui.testMsg=t;const o=$('#testmsg');if(o)o.textContent=t};say('Loading…');try{
+      if(cfg.provider==='gemini'){
+        if(!cfg.apiKey)throw new Error('paste your Gemini API key first');
+        let base=(cfg.baseUrl||PROVIDERS.gemini.base).trim().replace(/\/+$/,'').replace(/\/openai$/,'');
+        const r=await fetch(base+'/models?pageSize=100',{headers:{'x-goog-api-key':cfg.apiKey}});
+        if(!r.ok)throw new Error(r.status);const j=await r.json();
+        const raw=(j.models||[]).filter(m=>Array.isArray(m.supportedGenerationMethods)&&m.supportedGenerationMethods.includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,'')).filter(n=>/^gemini/i.test(n)&&!/embedding|imagen|veo|aqa|tts|audio-only/i.test(n));
+        const rank=n=>/2\.5-flash(?!-lite)/i.test(n)?0:/2\.5-pro/i.test(n)?1:/2\.5-flash-lite/i.test(n)?2:/gemini-3/i.test(n)?0:/2\.0-flash/i.test(n)?3:9;
+        ui.models=[...new Set(raw)].sort((a,b)=>rank(a)-rank(b)||b.localeCompare(a));
+      }else{
+        let base=cfg.baseUrl.trim().replace(/\/+$/,'');const h={};if(cfg.provider==='anthropic'){base=base.replace(/\/v1$/,'')+'/v1';h['x-api-key']=cfg.apiKey;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}else if(cfg.apiKey)h.Authorization='Bearer '+cfg.apiKey;
+        const r=await fetch(base+'/models',{headers:h});if(!r.ok)throw new Error(r.status);const j=await r.json();ui.models=(j.data||j.models||[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
+      }
+      const dl=$('#models');if(dl)dl.innerHTML=ui.models.map(m=>'<option value="'+esc(m)+'">').join('');say(ui.models.length?ui.models.length+' models. Tap the Daily model field to choose.':'No models listed. Type the name.')}catch(e){say('Could not load the list ('+e.message+'). Type the model name instead.')}},
+  async test(){const say=t=>{ui.testMsg=t;const o=$('#testmsg');if(o)o.textContent=t};say('Testing…');try{const r=await llm([{role:'user',content:'Reply with the single word: ready'}]);say('Connected. Model said: '+r.slice(0,40));catchUp()}catch(e){say(e.message)}},
+  sync(){sync(false)},
+  copysql(){copyText($('#sql').textContent)},
+  copybox(){copyText($('#copybox').value)},
+  export(el){exportData(el.dataset.fmt)},
+  import(){$('#file').click()},
+  wipe(){openSheet('<h4>Erase everything?</h4><p class="hint">Entries, tasks, memories and reviews are removed '+(CLAUDE?'from this device and from your Claude account storage for this page':fb.enabled?'from this device and from your private cloud journal':'from this browser. Synced data in Supabase is not touched')+'. Export first if you want a copy.</p><div class="row" style="margin-top:14px"><button class="btn danger" data-act="wipeyes">Erase</button><button class="btn" data-act="close">Cancel</button></div>')},
+  async wipeyes(){const old=data;data=blank();ui.sid=null;ui.recap=null;cfg.vault='';cfg.lastBackup=0;saveCfg();clearTimeout(syncT);await flush();try{localStorage.removeItem('inkling.data');localStorage.removeItem('inkling.tail')}catch(e){}draft.set('');closeSheet();render();if(CLAUDE)await cloud.wipe(old);if(fb.enabled&&fb.user)await fbWipe(old);toast('Erased.')}
+};
+function copyText(t){const ok=()=>toast('Copied');const no=()=>toast('Select the text and copy it manually.');try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}}
+const forms={
+  addtask(f){const raw=f.text.value.trim();if(!raw)return;const w=parseWhen(raw);const text=(w.text||raw).slice(0,300);data.tasks.push(touch({id:uid(),text,due:w.text?w.due:'',time:w.text?w.time:'',deferCount:0,done:false,createdAt:Date.now(),source:null}));save();render();const i=$('[data-form=addtask] input');if(i)i.focus();if(w.text&&w.due)toast(dueLabel(w.due,ymd())+(w.time?', '+w.time:''))},
+  addmem(f){const text=f.text.value.trim();if(!text)return;data.memories.push(touch({id:uid(),text:text.slice(0,300),createdAt:Date.now(),source:null}));save();render()},
+  savetask(f){const t=data.tasks.find(x=>x.id===f.dataset.id);const text=f.text.value.trim();if(t&&text){t.text=text.slice(0,300);t.due=f.due.value||'';t.time=f.time.value||'';t.repeat=REPEAT[f.repeat.value]?f.repeat.value:'';if((t.repeat||t.time)&&!t.due)t.due=ymd();touch(t);save()}closeSheet();render()},
+  shrinksave(f){const text=f.text.value.trim();if(text){data.tasks.push(touch({id:uid(),text:text.slice(0,300),due:ymd(),focus:true,deferCount:0,done:false,createdAt:Date.now(),source:null}));save()}closeSheet();render();toast('First step added to Today.')},
+  savetpl(f){const name=f.name.value.trim().slice(0,60),open=f.open.value.trim().slice(0,500),how=f.how.value.trim().slice(0,1000);if(!name||!open)return;
+    const rec=touch({id:uid(),name,open,how,createdAt:Date.now()});data.templates.push(rec);save();closeSheet();render();toast('Guide saved.')},
+  savedate(f){const s=cur();const d=f.date.value;if(s&&/^\d{4}-\d{2}-\d{2}$/.test(d)){s.date=d;touch(s);save()}closeSheet();render();toast('Date updated.')},
+  savemsg(f){const s=cur();const i=+f.dataset.i;const text=f.text.value.trim();if(s&&s.messages[i]&&s.messages[i].role==='user'&&text){s.messages[i].content=text;touch(s);save()}closeSheet();render()},
+  thought(f){const v=k=>f[k].value.trim();if(!v('t'))return;const text='Thought: '+v('t')+(v('f')?'\nWhat supports it: '+v('f'):'')+(v('a')?'\nWhat does not fit: '+v('a'):'')+(v('b')?'\nA fairer way to put it: '+v('b'):'');
+    let s=cur();if(!s){s=newSession('thought');s.title='Thought check';s.summary=(v('b')||v('t')).slice(0,600)}s.messages.push({role:'user',content:text.slice(0,4000),t:Date.now()});touch(s);save();flush();closeSheet();render();if(cur())scrollEnd();toast(v('b')?'Saved. Keep the fairer version.':'Saved.')},
+  savemem(f){const m=data.memories.find(x=>x.id===f.dataset.id);const text=f.text.value.trim();if(m&&text){m.text=text.slice(0,300);touch(m);save()}closeSheet();render()}
+};
+document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const fn=actions[el.dataset.act];if(fn)fn(el)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const fn=forms[f.dataset.form];if(fn)fn(f)});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='input'){autosize(t);draft.set(t.value)}
+  else if(t.id==='q'){ui.q=t.value;$('#entries').innerHTML=timelineHtml(data.sessions.filter(visible).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)))}
+  else if(t.dataset.cfg&&t.tagName!=='SELECT'){cfg[t.dataset.cfg]=t.value.trim();saveCfg()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='file'&&t.files[0]){importFile(t.files[0]);t.value=''}
+  else if(t.id==='photo-in'&&t.files[0]){handlePhoto(t.files[0]);t.value=''}
+  else if(t.dataset.cfgBool){cfg[t.dataset.cfgBool]=!!t.checked;saveCfg()}
+  else if(t.dataset.cfg&&t.tagName==='SELECT'){cfg[t.dataset.cfg]=t.value;if(t.dataset.cfg==='provider'){cfg.baseUrl=PROVIDERS[t.value].base;cfg.model=t.value==='gemini'?'gemini-2.5-flash':'';cfg.deepModel='';ui.models=[]}saveCfg();applyTheme();render()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='input'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();actions.send()}if(e.key==='Escape')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){tail();if(CLAUDE)cloud.push()}else if(CLAUDE&&cloud.ready&&!ui.busy&&Date.now()-(cloud.at||0)>60000)cloud.pull()});
+window.addEventListener('pagehide',tail);
+if(window.visualViewport){const vv=window.visualViewport;vv.addEventListener('resize',()=>{const kb=vv.height<window.innerHeight-80;$('#app').style.height=kb?vv.height+'px':'';if(kb)window.scrollTo(0,0)})}
+
+/* ---------- boot ---------- */
+(async function(){loadCfg();applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+  if(!CLAUDE&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+  await store.open();data=normalize(await store.get());
+  try{const t=localStorage.getItem('inkling.tail');if(t){data=merge(normalize(JSON.parse(t)),data);await flush();localStorage.removeItem('inkling.tail')}}catch(e){}
+  render();
+  if(CLAUDE){const use=n=>window.claude.use(n).catch(()=>null);
+    use('sample').then(s=>{if(env.sample===undefined)env.sample=s;if(!s&&!ui.busy)render()});
+    use('downloads').then(d=>{env.downloads=d});
+    use('dictation').then(d=>{if(!d)return;env.dictation=d;try{d.onPartial(({text})=>voice.write(voice.fin+text));d.onFinal(({text})=>{voice.fin+=String(text).trim()+' ';voice.write(voice.fin)});d.onState(({state})=>voice.set(state==='listening'))}catch(e){}if(!ui.busy)render()});
+    cloud.init()}
+  else{
+    await fbInit();
+    if(!fb.enabled){if(cfg.supaUrl&&cfg.supaKey&&cfg.vault)sync(true);setTimeout(catchUp,1500)}
+  }})();
+</script>
+</body>
+</html>

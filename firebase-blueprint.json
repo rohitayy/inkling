@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "Session": {
+      "title": "Journal Session",
+      "description": "A journal entry conversation, guided check-in, thought check, or ask session owned by one user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "kind": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" },
+        "messages": { "type": "array" },
+        "mood": { "type": "number" },
+        "moodSource": { "type": "string", "maxLength": 16 },
+        "emotions": { "type": "array" },
+        "topics": { "type": "array" },
+        "people": { "type": "array" },
+        "title": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "analyzedAt": { "type": "number" },
+        "analyzedCount": { "type": "number" },
+        "added": { "type": "object" },
+        "templateId": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["id", "ownerId", "kind", "date", "updatedAt"]
+    },
+    "Task": {
+      "title": "Journal Task",
+      "description": "A manual or AI-extracted task with optional due date, time, repeat schedule, focus pin, and defer count.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 500 },
+        "due": { "type": "string", "maxLength": 16 },
+        "time": { "type": "string", "maxLength": 16 },
+        "repeat": { "type": "string", "maxLength": 20 },
+        "focus": { "type": "boolean" },
+        "deferCount": { "type": "number" },
+        "done": { "type": "boolean" },
+        "doneAt": { "type": "number" },
+        "source": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "text", "done", "updatedAt"]
+    },
+    "Memory": {
+      "title": "Durable Memory",
+      "description": "A durable fact the journal keeps in mind across conversations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 500 },
+        "source": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "text", "updatedAt"]
+    },
+    "Report": {
+      "title": "Insights Review Report",
+      "description": "An AI-generated 30-day pattern and action review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 12000 },
+        "entries": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "text", "updatedAt"]
+    },
+    "Recommendation": {
+      "title": "Recommendation",
+      "description": "An activity, video, podcast, or book suggested by the journal, with thumbs vote, verified URL, and saved state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "sid": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "maxLength": 20 },
+        "title": { "type": "string", "maxLength": 240 },
+        "by": { "type": "string", "maxLength": 160 },
+        "why": { "type": "string", "maxLength": 400 },
+        "url": { "type": "string", "maxLength": 600 },
+        "vote": { "type": "number" },
+        "saved": { "type": "boolean" },
+        "tried": { "type": "boolean" },
+        "from": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "type", "title", "updatedAt"]
+    },
+    "Worry": {
+      "title": "Parked Worry",
+      "description": "A captured worry with prediction, check date, solvability, first step, and reality-check outcome.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 500 },
+        "prediction": { "type": "string", "maxLength": 500 },
+        "checkDate": { "type": "string", "maxLength": 16 },
+        "solvable": { "type": "boolean" },
+        "step": { "type": "string", "maxLength": 500 },
+        "outcome": { "type": "string", "maxLength": 24 },
+        "closedAt": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "text", "updatedAt"]
+    },
+    "Template": {
+      "title": "Custom Guided Template",
+      "description": "A user-created guided journal entry template with opening prompt and AI guidance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 60 },
+        "open": { "type": "string", "maxLength": 500 },
+        "how": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deleted": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "name", "open", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/sessions/{sessionId}": {
+      "schema": "Session",
+      "description": "Per-user journal entries and conversations."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Per-user manual and journal-extracted tasks."
+    },
+    "/memories/{memoryId}": {
+      "schema": "Memory",
+      "description": "Per-user durable memories."
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Per-user 30-day insight reviews."
+    },
+    "/recs/{recId}": {
+      "schema": "Recommendation",
+      "description": "Per-user recommendations, votes, and saved items."
+    },
+    "/worries/{worryId}": {
+      "schema": "Worry",
+      "description": "Per-user parked worries and prediction outcomes."
+    },
+    "/templates/{templateId}": {
+      "schema": "Template",
+      "description": "Per-user custom guided entry templates."
+    }
+  }
+}
