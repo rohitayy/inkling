@@ -8,14 +8,17 @@ rules_version = '2';
 //   Collection recs (ID: ^[A-Za-z0-9_-]{1,80}$) -> id: string (required, immutable, <= 80), ownerId: string (required, immutable, <= 128), type: string (required, enum do|video|podcast|book), title: string (required, <= 240), updatedAt: number (required), sid: string (optional, <= 80), by: string (optional, <= 160), why: string (optional, <= 400), url: string (optional, <= 600), vote: number (optional, -1..1), saved: bool (optional), tried: bool (optional), from: string (optional, <= 32), createdAt: number (optional, immutable), deleted: bool (optional)
 //   Collection worries (ID: ^[A-Za-z0-9_-]{1,80}$) -> id: string (required, immutable, <= 80), ownerId: string (required, immutable, <= 128), text: string (required, <= 500), updatedAt: number (required), prediction: string (optional, <= 500), checkDate: string (optional, <= 16), solvable: bool (optional), step: string (optional, <= 500), outcome: string (optional, <= 24), closedAt: number (optional), createdAt: number (optional, immutable), deleted: bool (optional)
 //   Collection templates (ID: ^[A-Za-z0-9_-]{1,80}$) -> id: string (required, immutable, <= 80), ownerId: string (required, immutable, <= 128), name: string (required, <= 60), open: string (required, <= 500), updatedAt: number (required), how: string (optional, <= 1000), createdAt: number (optional, immutable), deleted: bool (optional)
+//   Collection prefs (ID: == request.auth.uid) -> id: string (required, immutable, == uid), ownerId: string (required, immutable, == uid), updatedAt: number (required), syncKey: bool (optional), provider: string (optional, enum), baseUrl: string (optional, <= 300), model: string (optional, <= 120), workModel: string (optional, <= 120), deepModel: string (optional, <= 120), apiKey: string (optional, <= 300), grounding: bool (optional), style: string (optional, enum), name: string (optional, <= 80), theme: string (optional, enum), lift: string (optional, enum), worryHour: string (optional, enum), usageMonth: string (optional, YYYY-MM), usageIn: int (optional), usageOut: int (optional), usageCalls: int (optional), usageEst: number (optional), usagePaidEst: number (optional)
 //
 // Access Matrix:
-//   All 7 collections (sessions, tasks, memories, reports, recs, worries, templates):
+//   All 7 journal collections (sessions, tasks, memories, reports, recs, worries, templates):
 //     get: owner only (resource.data.ownerId == request.auth.uid; plus authenticated connectivity ping doc __ping_<uid> on sessions when resource == null)
 //     list: owner only (resource.data.ownerId == request.auth.uid, aligned with client where('ownerId', '==', user.uid))
 //     create: owner only (request.resource.data.ownerId == request.auth.uid && request.resource.data.id == docId && strict schema validator)
 //     update: owner only (resource.data.ownerId == request.auth.uid && immutable ['ownerId', 'id', 'createdAt'] unchanged && strict schema validator)
 //     delete: owner only (resource.data.ownerId == request.auth.uid)
+//   Collection prefs/{userId}:
+//     get: strict path owner only (request.auth.uid == userId); list: denied (false); create/update/delete: strict path & doc owner only with immutable ['ownerId', 'id'] and strict schema validator.
 //   All other paths: denied by default.
 
 service cloud.firestore {
@@ -284,6 +287,38 @@ service cloud.firestore {
       allow delete: if isDocOwner();
     }
 
+    function isValidPrefs(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'updatedAt', 'syncKey',
+          'provider', 'baseUrl', 'model', 'workModel', 'deepModel',
+          'apiKey', 'grounding', 'style', 'name', 'theme', 'lift', 'worryHour',
+          'usageMonth', 'usageIn', 'usageOut', 'usageCalls', 'usageEst', 'usagePaidEst'
+        ])
+        && data.id is string && data.id == userId && data.id.size() >= 1 && data.id.size() <= 128
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.updatedAt is number && data.updatedAt >= 0
+        && optBool(data, 'syncKey')
+        && (!('provider' in data) || data.provider in ['gemini', 'openai', 'anthropic', 'openrouter', 'groq', 'mistral', 'deepseek', 'ollama', 'custom'])
+        && optStr(data, 'baseUrl', 300)
+        && optStr(data, 'model', 120)
+        && optStr(data, 'workModel', 120)
+        && optStr(data, 'deepModel', 120)
+        && optStr(data, 'apiKey', 300)
+        && optBool(data, 'grounding')
+        && (!('style' in data) || data.style in ['direct', 'gentle', 'coach'])
+        && optStr(data, 'name', 80)
+        && (!('theme' in data) || data.theme in ['light', 'dark', 'auto'])
+        && (!('lift' in data) || data.lift in ['0', '24', '44'])
+        && (!('worryHour' in data) || data.worryHour in ['', '16', '17', '18', '19', '20'])
+        && (!('usageMonth' in data) || (data.usageMonth is string && data.usageMonth.matches('^($|[0-9]{4}-[0-9]{2})$')))
+        && (!('usageIn' in data) || (data.usageIn is int && data.usageIn >= 0 && data.usageIn <= 1000000000))
+        && (!('usageOut' in data) || (data.usageOut is int && data.usageOut >= 0 && data.usageOut <= 1000000000))
+        && (!('usageCalls' in data) || (data.usageCalls is int && data.usageCalls >= 0 && data.usageCalls <= 1000000))
+        && (!('usageEst' in data) || (data.usageEst is number && data.usageEst >= 0 && data.usageEst <= 100000))
+        && (!('usagePaidEst' in data) || (data.usagePaidEst is number && data.usagePaidEst >= 0 && data.usagePaidEst <= 100000));
+    }
+
     match /templates/{templateId} {
       allow get: if isDocOwner();
       allow list: if isListOwner();
@@ -292,6 +327,20 @@ service cloud.firestore {
         && areImmutableFieldsUnchanged(['ownerId', 'id', 'createdAt'])
         && isValidTemplate(request.resource.data);
       allow delete: if isDocOwner();
+    }
+
+    match /prefs/{userId} {
+      allow get: if isAuthenticated() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isAuthenticated()
+        && request.auth.uid == userId
+        && isValidPrefs(request.resource.data, userId);
+      allow update: if isAuthenticated()
+        && request.auth.uid == userId
+        && isDocOwner()
+        && areImmutableFieldsUnchanged(['ownerId', 'id'])
+        && isValidPrefs(request.resource.data, userId);
+      allow delete: if isAuthenticated() && request.auth.uid == userId && isDocOwner();
     }
 
     match /{document=**} {

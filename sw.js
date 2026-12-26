@@ -1,5 +1,5 @@
-const CACHE = 'inkling-shell-v5';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const CACHE = 'inkling-shell-v6';
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

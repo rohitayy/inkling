@@ -137,6 +137,36 @@
         "deleted": { "type": "boolean" }
       },
       "required": ["id", "ownerId", "name", "open", "updatedAt"]
+    },
+    "Prefs": {
+      "title": "Private User Preferences",
+      "description": "Per-user synced journal preferences, selected AI model tier, optional synced API key, and monthly usage counters (strictly owner-only, never listable or exported).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "number" },
+        "syncKey": { "type": "boolean" },
+        "provider": { "type": "string", "maxLength": 32 },
+        "baseUrl": { "type": "string", "maxLength": 300 },
+        "model": { "type": "string", "maxLength": 120 },
+        "workModel": { "type": "string", "maxLength": 120 },
+        "deepModel": { "type": "string", "maxLength": 120 },
+        "apiKey": { "type": "string", "maxLength": 300 },
+        "grounding": { "type": "boolean" },
+        "style": { "type": "string", "maxLength": 24 },
+        "name": { "type": "string", "maxLength": 80 },
+        "theme": { "type": "string", "maxLength": 16 },
+        "lift": { "type": "string", "maxLength": 8 },
+        "worryHour": { "type": "string", "maxLength": 8 },
+        "usageMonth": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "usageIn": { "type": "number" },
+        "usageOut": { "type": "number" },
+        "usageCalls": { "type": "number" },
+        "usageEst": { "type": "number" },
+        "usagePaidEst": { "type": "number" }
+      },
+      "required": ["id", "ownerId", "updatedAt"]
     }
   },
   "firestore": {
@@ -167,6 +197,10 @@
     "/templates/{templateId}": {
       "schema": "Template",
       "description": "Per-user custom guided entry templates."
+    },
+    "/prefs/{userId}": {
+      "schema": "Prefs",
+      "description": "Owner-only synced journal settings, selected model preset, optional API key, and monthly usage."
     }
   }
 }

@@ -1,6 +1,10 @@
 import { initializeApp } from 'firebase/app';
 import {
+  initializeAuth,
   getAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
   GoogleAuthProvider,
   signInWithPopup,
   signOut,
@@ -27,6 +31,23 @@ export const OperationType = {
   WRITE: 'write',
 };
 
+const VERIFIED_KEY = 'inkling.verifiedUid';
+
+function getCachedVerifiedUid() {
+  try {
+    return localStorage.getItem(VERIFIED_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function setCachedVerifiedUid(uid) {
+  try {
+    if (uid) localStorage.setItem(VERIFIED_KEY, uid);
+    else localStorage.removeItem(VERIFIED_KEY);
+  } catch {}
+}
+
 export function createFirebaseBridge(firebaseConfig, { singleOwner = false, sameOriginAuth = false } = {}) {
   // Normalize 127.0.0.1 to localhost for Firebase Auth authorized domains
   if (typeof window !== 'undefined' && window.location.hostname === '127.0.0.1') {
@@ -45,10 +66,25 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
       : firebaseConfig;
 
   const app = initializeApp(effectiveConfig);
-  const auth = getAuth(app);
+  let auth;
+  try {
+    auth = initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    auth = getAuth(app);
+  }
   const db = getFirestore(app, effectiveConfig.firestoreDatabaseId || '(default)');
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  let forceSelectAccount = !singleOwner;
+
+  function makeProvider() {
+    const p = new GoogleAuthProvider();
+    if (forceSelectAccount) {
+      p.setCustomParameters({ prompt: 'select_account' });
+    }
+    return p;
+  }
 
   function handleFirestoreError(error, operationType, path) {
     const u = auth.currentUser;
@@ -74,20 +110,50 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
   }
 
   async function verifyAccess(user) {
-    if (!singleOwner) return { allowed: true };
-    const token = await user.getIdToken();
-    const res = await fetch('/api/auth/check', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok || !body.allowed) {
-      return {
-        allowed: false,
-        error: body.error || 'This private journal is locked to its owner.',
-      };
+    if (!singleOwner) {
+      setCachedVerifiedUid(user.uid);
+      return { status: 'allowed' };
     }
-    return { allowed: true };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const token = await user.getIdToken(attempt > 0);
+        const res = await fetch('/api/auth/check', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const body = await res.json().catch(() => ({}));
+          if (body.allowed) {
+            setCachedVerifiedUid(user.uid);
+            return { status: 'allowed' };
+          }
+        }
+        if (res.status === 403) {
+          const body = await res.json().catch(() => ({}));
+          setCachedVerifiedUid('');
+          forceSelectAccount = true;
+          return {
+            status: 'denied',
+            error: body.error || 'This private journal is locked to its owner.',
+          };
+        }
+        if (res.status === 401 && attempt === 0) {
+          continue;
+        }
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+        return { status: 'transient', error: 'Server is waking up — please try again in a moment.' };
+      } catch (err) {
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 1000));
+          continue;
+        }
+        return { status: 'transient', error: err?.message || 'Network temporarily unavailable.' };
+      }
+    }
+    return { status: 'transient', error: 'Could not reach server.' };
   }
 
   async function signIn() {
@@ -97,9 +163,9 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
       window.location.replace(normalized.toString());
       return null;
     }
-    const cred = await signInWithPopup(auth, provider);
+    const cred = await signInWithPopup(auth, makeProvider());
     const check = await verifyAccess(cred.user);
-    if (!check.allowed) {
+    if (check.status === 'denied') {
       await signOut(auth);
       const err = new Error(check.error);
       err.code = 'auth/access-denied';
@@ -109,6 +175,8 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
   }
 
   async function doSignOut() {
+    setCachedVerifiedUid('');
+    forceSelectAccount = true;
     await signOut(auth);
   }
 
@@ -121,29 +189,44 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
   }
 
   function watchAuth(cb) {
+    let unlockedUid = '';
     return onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        unlockedUid = '';
         cb(null, null);
         return;
       }
-      try {
-        const check = await verifyAccess(user);
-        if (!check.allowed) {
-          await signOut(auth);
-          cb(null, check.error);
-          return;
-        }
-        // Lightweight connectivity check inside authenticated state
-        try {
-          await getDocFromServer(doc(db, 'sessions', '__ping_' + user.uid));
-        } catch (pingErr) {
-          if (String(pingErr?.message || '').includes('the client is offline')) {
-            console.warn('Firestore appears offline; verify firestoreDatabaseId and network.');
-          }
-        }
+
+      const previouslyVerified = getCachedVerifiedUid() === user.uid;
+      if (previouslyVerified && unlockedUid !== user.uid) {
+        unlockedUid = user.uid;
         cb(user, null);
-      } catch (err) {
-        cb(null, err?.message || 'Could not verify sign-in.');
+      }
+
+      const check = await verifyAccess(user);
+      if (check.status === 'denied') {
+        unlockedUid = '';
+        await signOut(auth);
+        cb(null, check.error);
+        return;
+      }
+
+      if (check.status === 'transient' && !previouslyVerified) {
+        // First time on this browser and server couldn't verify yet — do NOT signOut(auth)
+        cb(null, check.error);
+        return;
+      }
+
+      // Lightweight connectivity check inside authenticated state
+      getDocFromServer(doc(db, 'sessions', '__ping_' + user.uid)).catch((pingErr) => {
+        if (String(pingErr?.message || '').includes('the client is offline')) {
+          console.warn('Firestore appears offline; verify firestoreDatabaseId and network.');
+        }
+      });
+
+      if (unlockedUid !== user.uid) {
+        unlockedUid = user.uid;
+        cb(user, null);
       }
     });
   }
@@ -176,6 +259,36 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
         } catch {}
       }
     };
+  }
+
+  function subscribePrefs(uid, onPrefs, onError) {
+    const ref = doc(db, 'prefs', uid);
+    return onSnapshot(
+      ref,
+      (snap) => {
+        onPrefs(snap.exists() ? { ...snap.data(), id: snap.id } : null);
+      },
+      (err) => {
+        try {
+          handleFirestoreError(err, OperationType.GET, `prefs/${uid}`);
+        } catch (wrapped) {
+          if (onError) onError(wrapped);
+        }
+      }
+    );
+  }
+
+  async function savePrefs(prefs) {
+    const user = auth.currentUser;
+    if (!user) return;
+    const payload = { ...prefs, id: user.uid, ownerId: user.uid };
+    const clean = JSON.parse(JSON.stringify(payload));
+    const path = `prefs/${user.uid}`;
+    try {
+      await setDoc(doc(db, 'prefs', user.uid), clean);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    }
   }
 
   async function saveRecord(colName, record) {
@@ -212,6 +325,8 @@ export function createFirebaseBridge(firebaseConfig, { singleOwner = false, same
     signOut: doSignOut,
     watchAuth,
     subscribeAll,
+    subscribePrefs,
+    savePrefs,
     saveRecord,
     deleteRecord,
     isEmbedded,

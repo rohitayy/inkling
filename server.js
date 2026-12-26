@@ -180,6 +180,12 @@ const PUBLIC_FILES = {
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/manifest.json': ['manifest.json', 'application/manifest+json; charset=utf-8'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/apple-touch-icon-precomposed.png': ['apple-touch-icon.png', 'image/png'],
+  '/apple-touch-icon-240x240.png': ['icon-512.png', 'image/png'],
+  '/apple-touch-icon-240x240-precomposed.png': ['icon-512.png', 'image/png'],
+  '/favicon.ico': ['apple-touch-icon.png', 'image/png'],
   '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
   '/firebase-bridge.js': [path.join('public', 'firebase-bridge.js'), 'application/javascript; charset=utf-8'],
 };
